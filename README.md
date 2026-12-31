@@ -2,7 +2,7 @@
 
 SingAlong Mobile is an open-source music player and lyric tool for Android and Windows. It provides Traditional Chinese UI, synchronized lyrics, lyric timing correction, cover-art management, and an equalizer switch.
 
-Current release: `0.2.59`
+Current release: `0.2.60`
 
 繁體中文：[`README.zh-TW.md`](README.zh-TW.md) · English
 

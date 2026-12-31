@@ -2,6 +2,11 @@
 
 繁體中文：[`CHANGELOG.zh-TW.md`](CHANGELOG.zh-TW.md) · English
 
+## 0.2.60 - 2026-12-31
+
+- Made the Version and updates section visible at the top of Settings.
+- Added scrolling to Settings so the update actions are not clipped on small screens.
+
 ## 0.2.59 - 2026-12-31
 
 - Added a release-version bump script that increments the final version component and synchronizes Android and Windows package versions.

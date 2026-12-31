@@ -2,7 +2,7 @@
 
 SingAlong Mobile 是 Android 與 Windows 的開源音樂播放器及歌詞工具，提供繁體中文介面、同步歌詞、歌詞時間校正、封面處理與等化器開關。
 
-目前版本：`0.2.59`
+目前版本：`0.2.60`
 
 English: [`README.md`](README.md) · 繁體中文
 

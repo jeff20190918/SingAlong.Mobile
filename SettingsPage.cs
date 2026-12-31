@@ -203,13 +203,14 @@ internal sealed class SettingsPage : ContentPage
                 checkUpdateButton.IsEnabled = true;
             }
         };
-        ((VerticalStackLayout)card.Content).Children.Add(versionHeading);
-        ((VerticalStackLayout)card.Content).Children.Add(versionLabel);
-        ((VerticalStackLayout)card.Content).Children.Add(versionDescription);
         var updateActions = new HorizontalStackLayout { Spacing = 10 };
         updateActions.Children.Add(checkUpdateButton);
         updateActions.Children.Add(openReleasesButton);
-        ((VerticalStackLayout)card.Content).Children.Add(updateActions);
+        var settingsStack = (VerticalStackLayout)card.Content;
+        settingsStack.Children.Insert(0, updateActions);
+        settingsStack.Children.Insert(0, versionDescription);
+        settingsStack.Children.Insert(0, versionLabel);
+        settingsStack.Children.Insert(0, versionHeading);
 
         _appearancePicker.SelectedIndex = app.UserAppTheme switch
         {
@@ -254,10 +255,13 @@ internal sealed class SettingsPage : ContentPage
             UpdateAccentSelection();
         };
 
-        Content = new Grid
+        Content = new ScrollView
         {
-            Padding = 16,
-            Children = { card }
+            Content = new Grid
+            {
+                Padding = 16,
+                Children = { card }
+            }
         };
     }
 }

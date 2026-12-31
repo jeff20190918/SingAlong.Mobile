@@ -10,8 +10,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>音樂與歌詞</ApplicationTitle>
     <ApplicationId>tw.jeff.singalong</ApplicationId>
-    <ApplicationDisplayVersion>0.2.59</ApplicationDisplayVersion>
-    <ApplicationVersion>259</ApplicationVersion>
+    <ApplicationDisplayVersion>0.2.60</ApplicationDisplayVersion>
+    <ApplicationVersion>260</ApplicationVersion>
     <AndroidPackageFormats>apk</AndroidPackageFormats>
     <WindowsPackageType>None</WindowsPackageType>
   </PropertyGroup>
