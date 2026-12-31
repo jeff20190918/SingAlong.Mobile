@@ -3,10 +3,17 @@ using SingAlong.Mobile.Models;
 
 namespace SingAlong.Mobile.Services;
 
-internal sealed class TrackCoverImage(Func<TrackResult, Task<ImageSource?>> load) : Image
+internal sealed class TrackCoverImage : Image
 {
+    private readonly Func<TrackResult, Task<ImageSource?>> _load;
     private TrackResult? _track;
     private int _generation;
+
+    public TrackCoverImage(Func<TrackResult, Task<ImageSource?>> load)
+    {
+        _load = load;
+        Loaded += (_, _) => Refresh();
+    }
 
     protected override void OnBindingContextChanged()
     {
@@ -29,7 +36,7 @@ internal sealed class TrackCoverImage(Func<TrackResult, Task<ImageSource?>> load
         if (_track is not { } track) return;
         try
         {
-            var source = await load(track);
+            var source = await _load(track);
             if (generation == _generation) Source = source;
         }
         catch (Exception) { }

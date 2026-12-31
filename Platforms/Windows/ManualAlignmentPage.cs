@@ -9,15 +9,15 @@ internal sealed class ManualAlignmentPage : ContentPage
 {
     private readonly Editor _lyricsInput = new()
     {
-        Placeholder = "在此貼上歌詞，每行一句",
+        Placeholder = LocalText.T("在此貼上歌詞，每行一句"),
         AutoSize = EditorAutoSizeOption.Disabled,
         MinimumHeightRequest = 300,
         FontSize = 17,
         VerticalOptions = LayoutOptions.Fill
     };
     private readonly Label _status = new();
-    private readonly Button _searchWeb = new() { Text = "網路搜尋歌詞", HeightRequest = 42, CornerRadius = 8 };
-    private readonly Button _pasteClipboard = new() { Text = "貼上剪貼簿", HeightRequest = 42, CornerRadius = 8 };
+    private readonly Button _searchWeb = new() { Text = LocalText.T("網路搜尋歌詞"), HeightRequest = 42, CornerRadius = 8 };
+    private readonly Button _pasteClipboard = new() { Text = LocalText.T("貼上剪貼簿"), HeightRequest = 42, CornerRadius = 8 };
     private readonly IDispatcherTimer _draftSaveTimer;
     private string? _pendingLyricsDraft;
     private string _lastSavedLyrics = string.Empty;
@@ -29,7 +29,7 @@ internal sealed class ManualAlignmentPage : ContentPage
 
     public ManualAlignmentPage(WindowsMusicFolderService.ManualAlignmentRequest request)
     {
-        Title = "貼上歌詞";
+        Title = LocalText.T("貼上歌詞");
         ThemePalette.Bind(this, VisualElement.BackgroundColorProperty, ThemePalette.PageBackground);
         ThemePalette.Bind(_lyricsInput, VisualElement.BackgroundColorProperty, ThemePalette.EditorSurface);
         ThemePalette.Bind(_lyricsInput, Editor.TextColorProperty, ThemePalette.PrimaryText);
@@ -67,10 +67,10 @@ internal sealed class ManualAlignmentPage : ContentPage
             Spacing = 3,
             Children =
             {
-                new Label { Text = "貼上歌詞", FontSize = 22, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#173A3A") },
+                new Label { Text = LocalText.T("貼上歌詞"), FontSize = 22, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#173A3A") },
                 new Label { Text = request.Title, FontSize = 17, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#173A3A") },
                 new Label { Text = request.Artist, FontSize = 14, TextColor = Color.FromArgb("#63716B") },
-                new Label { Text = "每行一句；完成後平均分配時間，回到播放校正畫面。", FontSize = 13, TextColor = Color.FromArgb("#63716B") }
+                new Label { Text = LocalText.T("每行一句；完成後平均分配時間，回到播放校正畫面。"), FontSize = 13, TextColor = Color.FromArgb("#63716B") }
             }
         };
         foreach (var label in header.Children.OfType<Label>())
@@ -86,11 +86,11 @@ internal sealed class ManualAlignmentPage : ContentPage
             {
                 await SearchHintSession.ShowOnceAsync(this);
                 await LyricsWebSearch.OpenAsync(request.Title, request.Artist);
-                _status.Text = "已開啟歌詞搜尋。";
+                _status.Text = LocalText.T("已開啟歌詞搜尋。");
             }
             catch (Exception error)
             {
-                _status.Text = $"無法開啟網路搜尋：{error.Message}";
+                _status.Text = LocalText.F("無法開啟網路搜尋：{0}", error.Message);
             }
         };
         _pasteClipboard.Clicked += async (_, _) => await PasteClipboardLyricsAsync();
@@ -111,7 +111,7 @@ internal sealed class ManualAlignmentPage : ContentPage
         ThemePalette.Bind(editorCard, Border.StrokeProperty, ThemePalette.BorderBrush);
         var averageAndReturn = new Button
         {
-            Text = "平均分配時間並返回校正",
+            Text = LocalText.T("平均分配時間並返回校正"),
             HeightRequest = 48,
             CornerRadius = 8
         };
@@ -120,7 +120,7 @@ internal sealed class ManualAlignmentPage : ContentPage
         averageAndReturn.Clicked += (_, _) => OnSaveAndReturnClicked(averagePlainLyrics: true);
         var saveAndReturn = new Button
         {
-            Text = "儲存修改並返回",
+            Text = LocalText.T("儲存修改並返回"),
             HeightRequest = 48,
             CornerRadius = 8
         };
@@ -151,26 +151,26 @@ internal sealed class ManualAlignmentPage : ContentPage
             var lyrics = await LyricsClipboard.GetTextAsync();
             if (string.IsNullOrWhiteSpace(lyrics))
             {
-                _status.Text = "剪貼簿沒有歌詞文字。";
+                _status.Text = LocalText.T("剪貼簿沒有歌詞文字。");
                 return;
             }
             lyrics = lyrics.Trim();
             var hasLineBreaks = lyrics.Contains('\n') || lyrics.Contains('\r');
-            if (!hasLineBreaks && !await DisplayAlert("剪貼簿沒有分行", "來源只提供一整段文字，無法可靠還原每句歌詞。仍要貼上嗎？", "仍要貼上", "取消"))
+            if (!hasLineBreaks && !await DisplayAlert(LocalText.T("剪貼簿沒有分行"), LocalText.T("來源只提供一整段文字，無法可靠還原每句歌詞。仍要貼上嗎？"), LocalText.T("仍要貼上"), LocalText.T("取消")))
                 return;
             if (!string.IsNullOrWhiteSpace(_lyricsInput.Text) &&
                 !string.Equals(_lyricsInput.Text.Trim(), lyrics, StringComparison.Ordinal) &&
-                !await DisplayAlert("取代目前歌詞？", "貼上後會以剪貼簿內容取代目前文字。", "取代", "取消"))
+                !await DisplayAlert(LocalText.T("取代目前歌詞？"), LocalText.T("貼上後會以剪貼簿內容取代目前文字。"), LocalText.T("取代"), LocalText.T("取消")))
                 return;
 
             _lyricsInput.Text = lyrics;
             _status.Text = hasLineBreaks
-                ? "已貼上並保留分行，修改會自動暫存。"
-                : "已貼上但來源沒有分行；請先手動整理每句歌詞。";
+                ? LocalText.T("已貼上並保留分行，修改會自動暫存。")
+                : LocalText.T("已貼上但來源沒有分行；請先手動整理每句歌詞。");
         }
         catch (Exception error)
         {
-            _status.Text = $"無法讀取剪貼簿：{error.Message}";
+            _status.Text = LocalText.F("無法讀取剪貼簿：{0}", error.Message);
         }
     }
 
@@ -233,11 +233,11 @@ internal sealed class ManualAlignmentPage : ContentPage
             var saved = await saveDraft(draft);
             if (saved)
                 _lastSavedLyrics = draft;
-            _status.Text = saved ? "草稿已自動暫存；尚未寫入 LRC。" : "草稿暫存失敗，請返回後按儲存。";
+            _status.Text = saved ? LocalText.T("草稿已自動暫存；尚未寫入 LRC。") : LocalText.T("草稿暫存失敗，請返回後按儲存。");
         }
         catch (Exception ex)
         {
-            _status.Text = $"草稿暫存失敗：{ex.Message}";
+            _status.Text = LocalText.F("草稿暫存失敗：{0}", ex.Message);
         }
     }
 
@@ -246,7 +246,7 @@ internal sealed class ManualAlignmentPage : ContentPage
         var lyrics = _lyricsInput.Text?.Trim();
         if (string.IsNullOrWhiteSpace(lyrics))
         {
-            _status.Text = "請貼上歌詞，每行一句。";
+            _status.Text = LocalText.T("請貼上歌詞，每行一句。");
             return;
         }
 
@@ -265,7 +265,7 @@ internal sealed class ManualAlignmentPage : ContentPage
         public int TimeMilliseconds { get; private set; } = estimatedTime ?? 0;
         public bool IsManuallyAligned { get; private set; }
         public bool HasTime { get; private set; } = estimatedTime.HasValue;
-        public string TimeText { get; private set; } = estimatedTime is { } time ? $"暫定 {FormatLrcTime(time)}" : "等待歌曲長度";
+        public string TimeText { get; private set; } = estimatedTime is { } time ? LocalText.F("暫定 {0}", FormatLrcTime(time)) : LocalText.T("等待歌曲長度");
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public void SetTime(int milliseconds)
@@ -290,7 +290,7 @@ internal sealed class ManualAlignmentPage : ContentPage
         {
             TimeMilliseconds = milliseconds;
             HasTime = true;
-            TimeText = $"暫定 {FormatLrcTime(milliseconds)}";
+            TimeText = LocalText.F("暫定 {0}", FormatLrcTime(milliseconds));
             OnPropertyChanged(nameof(TimeText));
         }
 

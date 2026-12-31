@@ -9,7 +9,7 @@ internal sealed class CoverArtworkPage : ContentPage
     private TrackResult _track;
     private readonly IList<TrackResult> _tracks;
     private readonly ObservableCollection<TrackResult> _visibleTracks = [];
-    private readonly SearchBar _trackSearch = new() { Placeholder = "搜尋歌曲或歌手", HeightRequest = 42 };
+    private readonly SearchBar _trackSearch = new() { Placeholder = LocalText.T("搜尋歌曲或歌手"), HeightRequest = 42 };
     private readonly CollectionView _trackList = new()
     {
 #if WINDOWS
@@ -54,7 +54,7 @@ internal sealed class CoverArtworkPage : ContentPage
         _track = track;
         _audioPathResolver = audioPathResolver;
         _audioPath = audioPathResolver(track) ?? string.Empty;
-        Title = "處理歌曲封面";
+        Title = LocalText.T("處理歌曲封面");
         BuildLayout();
         _trackList.SelectedItem = track;
         _ = LoadArtworkAsync();
@@ -69,7 +69,7 @@ internal sealed class CoverArtworkPage : ContentPage
         _track = request.Result;
         _service = service;
         _request = request;
-        Title = "處理歌曲封面";
+        Title = LocalText.T("處理歌曲封面");
         BuildLayout();
         _trackList.SelectedItem = _track;
         _ = LoadArtworkAsync();
@@ -139,7 +139,7 @@ internal sealed class CoverArtworkPage : ContentPage
 
         var listTitle = new Label
         {
-            Text = "選擇歌曲",
+            Text = LocalText.T("選擇歌曲"),
 #if ANDROID
             FontSize = 17,
 #else
@@ -184,27 +184,27 @@ internal sealed class CoverArtworkPage : ContentPage
         ThemePalette.Bind(coverFrame, VisualElement.BackgroundColorProperty, ThemePalette.PlayerSurface);
         ThemePalette.Bind(coverFrame, Border.StrokeProperty, ThemePalette.BorderBrush);
 
-        var search = CreateActionButton("搜尋封面", async (_, _) =>
+        var search = CreateActionButton(LocalText.T("搜尋封面"), async (_, _) =>
         {
             try
             {
                 await ArtworkStore.SearchOnlineAsync(_track);
-                _status.Text = "已開啟圖片搜尋；找到圖片後可返回使用貼上或匯入。";
+                _status.Text = LocalText.T("已開啟圖片搜尋；找到圖片後可返回使用貼上或匯入。");
             }
             catch (Exception error)
             {
-                _status.Text = $"無法開啟圖片搜尋：{error.Message}";
+                _status.Text = LocalText.F("無法開啟圖片搜尋：{0}", error.Message);
             }
         }, primary: true);
-        var paste = CreateActionButton("貼上圖片", async (_, _) =>
-            await ImportAsync(stream => SaveArtworkAsync(stream), "貼上封面失敗"));
-        var import = CreateActionButton("匯入圖片", async (_, _) =>
+        var paste = CreateActionButton(LocalText.T("貼上圖片"), async (_, _) =>
+            await ImportAsync(stream => SaveArtworkAsync(stream), LocalText.T("貼上封面失敗")));
+        var import = CreateActionButton(LocalText.T("匯入圖片"), async (_, _) =>
         {
             try
             {
                 var file = await FilePicker.Default.PickAsync(new PickOptions
                 {
-                    PickerTitle = "選擇歌手或專輯圖片",
+                    PickerTitle = LocalText.T("選擇歌手或專輯圖片"),
                     FileTypes = FilePickerFileType.Images
                 });
                 if (file is null) return;
@@ -213,7 +213,7 @@ internal sealed class CoverArtworkPage : ContentPage
             }
             catch (Exception error)
             {
-                _status.Text = $"匯入封面失敗：{error.Message}";
+                _status.Text = LocalText.F("匯入封面失敗：{0}", error.Message);
             }
         });
 
@@ -383,7 +383,7 @@ internal sealed class CoverArtworkPage : ContentPage
         var imageBytes = await ArtworkStore.PrepareImageAsync(source);
         _request = await _service.UpdateArtworkAsync(_request, imageBytes, CancellationToken.None);
 #endif
-        _status.Text = "封面已寫入音樂檔。";
+        _status.Text = LocalText.T("封面已寫入音樂檔。");
         _track.NotifyArtworkChanged();
         await LoadArtworkAsync();
     }
@@ -404,7 +404,7 @@ internal sealed class CoverArtworkPage : ContentPage
         catch (Exception error)
         {
             _coverGlyph.IsVisible = true;
-            _status.Text = $"封面載入失敗：{error.Message}";
+            _status.Text = LocalText.F("封面載入失敗：{0}", error.Message);
         }
     }
 }

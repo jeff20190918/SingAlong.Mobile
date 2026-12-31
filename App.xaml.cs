@@ -8,6 +8,9 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        LocalText.Initialize();
+        for (var index = 0; index < UiTextKeys.Xaml.Length; index++)
+            Resources[$"ui_{index}"] = LocalText.T(UiTextKeys.Xaml[index]);
         UserAppTheme = Preferences.Default.Get("AppearanceMode", "System") switch
         {
             "Light" => AppTheme.Light,

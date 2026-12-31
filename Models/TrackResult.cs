@@ -16,10 +16,11 @@ public sealed class TrackResult : INotifyPropertyChanged
     public uint Year { get => _year; set => SetField(ref _year, value); }
     public uint TrackNumber { get => _trackNumber; set => SetField(ref _trackNumber, value); }
     public string FolderPath { get; init; } = "根目錄";
+    internal string AudioPath { get; init; } = string.Empty;
     public string DisplayTitle => string.IsNullOrWhiteSpace(Artist) ? Title : $"{Title} — {Artist}";
-    public string LyricsAvailability => HasLrc ? "有 LRC" : HasLyrics ? "有歌詞" :
+    public string LyricsAvailability => Services.LocalText.T(HasLrc ? "有 LRC" : HasLyrics ? "有歌詞" :
         Status.StartsWith("找不到", StringComparison.Ordinal) ? "找不到" :
-        Status.StartsWith("搜尋失敗", StringComparison.Ordinal) ? "搜尋失敗" : "尚未搜尋";
+        Status.StartsWith("搜尋失敗", StringComparison.Ordinal) ? "搜尋失敗" : "尚未搜尋");
     public string PickerTitle => $"{DisplayTitle}（{LyricsAvailability}）";
     public void NotifyArtworkChanged()
     {

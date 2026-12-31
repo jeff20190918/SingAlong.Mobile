@@ -35,12 +35,12 @@ internal sealed class AndroidMusicFolderService
         uint year, uint trackNumber, CancellationToken cancellationToken)
     {
         if (!_manualRequests.TryGetValue(result, out var request))
-            throw new InvalidOperationException("找不到這首歌曲的檔案資訊。");
+            throw new InvalidOperationException(LocalText.T("找不到這首歌曲的檔案資訊。"));
         title = title.Trim();
         artist = artist.Trim();
         album = album.Trim();
         if (title.Length == 0)
-            throw new ArgumentException("歌名不可空白。", nameof(title));
+            throw new ArgumentException(LocalText.T("歌名不可空白。"), nameof(title));
 
         var extension = Path.GetExtension(request.FileName);
         var temporaryPath = Path.Combine(FileSystem.CacheDirectory, $"metadata-{Guid.NewGuid():N}{extension}");
@@ -51,7 +51,7 @@ internal sealed class AndroidMusicFolderService
         try
         {
             using (var source = _resolver.OpenInputStream(request.AudioUri)
-                ?? throw new IOException("無法讀取原音樂檔。"))
+                ?? throw new IOException(LocalText.T("無法讀取原音樂檔。")))
             await using (var destination = File.Create(temporaryPath))
                 await source.CopyToAsync(destination, cancellationToken);
 
@@ -67,34 +67,34 @@ internal sealed class AndroidMusicFolderService
             }, cancellationToken);
 
             var parentUri = DocumentsContract.BuildDocumentUriUsingTree(request.TreeUri, request.ParentDocumentId)
-                ?? throw new IOException("找不到歌曲所在資料夾。");
+                ?? throw new IOException(LocalText.T("找不到歌曲所在資料夾。"));
             EnsureSupportsRename(request.AudioUri);
             stagedUri = CreateStagingDocument(parentUri);
             EnsureSupportsRename(stagedUri);
             using (var source = File.OpenRead(temporaryPath))
             await using (var destination = _resolver.OpenOutputStream(stagedUri, "wt")
-                ?? throw new IOException("無法在所選資料夾建立暫存音樂檔。"))
+                ?? throw new IOException(LocalText.T("無法在所選資料夾建立暫存音樂檔。")))
                 await source.CopyToAsync(destination, cancellationToken);
 
             var renamedBackupUri = DocumentsContract.RenameDocument(_resolver, request.AudioUri, backupName)
-                ?? throw new IOException("資料夾不支援安全替換；原音樂檔未變更。");
+                ?? throw new IOException(LocalText.T("資料夾不支援安全替換；原音樂檔未變更。"));
             backupUri = renamedBackupUri;
             try
             {
                 backupUri = DocumentsContract.BuildDocumentUriUsingTree(request.TreeUri,
                     DocumentsContract.GetDocumentId(renamedBackupUri)) ?? renamedBackupUri;
                 if (!string.Equals(GetDisplayName(backupUri), backupName, StringComparison.Ordinal))
-                    throw new IOException("資料夾無法保留原檔備份名稱。");
+                    throw new IOException(LocalText.T("資料夾無法保留原檔備份名稱。"));
                 replacementUri = DocumentsContract.RenameDocument(_resolver, stagedUri, request.FileName);
                 if (replacementUri is not null)
                 {
                     var treeReplacementUri = DocumentsContract.BuildDocumentUriUsingTree(request.TreeUri,
                         DocumentsContract.GetDocumentId(replacementUri));
                     replacementUri = treeReplacementUri
-                        ?? throw new IOException("無法將替換後的音樂檔綁回已授權資料夾。");
+                        ?? throw new IOException(LocalText.T("無法將替換後的音樂檔綁回已授權資料夾。"));
                 }
                 if (replacementUri is null || !string.Equals(GetDisplayName(replacementUri), request.FileName, StringComparison.Ordinal))
-                    throw new IOException("暫存標籤檔無法換回原檔名。");
+                    throw new IOException(LocalText.T("暫存標籤檔無法換回原檔名。"));
             }
             catch (Exception replaceError)
             {
@@ -111,9 +111,9 @@ internal sealed class AndroidMusicFolderService
                 try { restored = restoredUri is not null && string.Equals(GetDisplayName(restoredUri), request.FileName, StringComparison.Ordinal); }
                 catch { restored = false; }
                 if (!restored)
-                    throw new IOException($"替換失敗且無法自動還原；原檔備份仍保留為「{backupName}」。", replaceError);
+                    throw new IOException(LocalText.F("替換失敗且無法自動還原；原檔備份仍保留為「{0}」。", backupName), replaceError);
                 backupUri = null;
-                throw new IOException("音樂檔替換失敗，已還原原檔。", replaceError);
+                throw new IOException(LocalText.T("音樂檔替換失敗，已還原原檔。"), replaceError);
             }
 
             stagedUri = null;
@@ -149,14 +149,14 @@ internal sealed class AndroidMusicFolderService
         CancellationToken cancellationToken)
     {
         if (!_manualRequests.TryGetValue(request.Result, out var currentRequest))
-            throw new InvalidOperationException("找不到這首歌曲的檔案資訊。");
+            throw new InvalidOperationException(LocalText.T("找不到這首歌曲的檔案資訊。"));
         request = currentRequest;
         var extension = Path.GetExtension(request.FileName);
         if (!extension.Equals(".mp3", StringComparison.OrdinalIgnoreCase) &&
             !extension.Equals(".flac", StringComparison.OrdinalIgnoreCase))
-            throw new NotSupportedException("封面內嵌目前支援 MP3 與 FLAC 音樂檔。");
+            throw new NotSupportedException(LocalText.T("封面內嵌目前支援 MP3 與 FLAC 音樂檔。"));
         if (imageBytes.Length == 0)
-            throw new InvalidDataException("圖片內容是空的。");
+            throw new InvalidDataException(LocalText.T("圖片內容是空的。"));
 
         var temporaryPath = Path.Combine(FileSystem.CacheDirectory, $"artwork-{Guid.NewGuid():N}{extension}");
         Uri? stagedUri = null;
@@ -166,7 +166,7 @@ internal sealed class AndroidMusicFolderService
         try
         {
             using (var source = _resolver.OpenInputStream(request.AudioUri)
-                ?? throw new IOException("無法讀取原音樂檔。"))
+                ?? throw new IOException(LocalText.T("無法讀取原音樂檔。")))
             await using (var destination = File.Create(temporaryPath))
                 await source.CopyToAsync(destination, cancellationToken);
 
@@ -178,33 +178,33 @@ internal sealed class AndroidMusicFolderService
             }, cancellationToken);
 
             var parentUri = DocumentsContract.BuildDocumentUriUsingTree(request.TreeUri, request.ParentDocumentId)
-                ?? throw new IOException("找不到歌曲所在資料夾。");
+                ?? throw new IOException(LocalText.T("找不到歌曲所在資料夾。"));
             EnsureSupportsRename(request.AudioUri);
             stagedUri = CreateStagingDocument(parentUri);
             EnsureSupportsRename(stagedUri);
             using (var source = File.OpenRead(temporaryPath))
             await using (var destination = _resolver.OpenOutputStream(stagedUri, "wt")
-                ?? throw new IOException("無法在所選資料夾建立暫存音樂檔。"))
+                ?? throw new IOException(LocalText.T("無法在所選資料夾建立暫存音樂檔。")))
                 await source.CopyToAsync(destination, cancellationToken);
 
             var renamedBackupUri = DocumentsContract.RenameDocument(_resolver, request.AudioUri, backupName)
-                ?? throw new IOException("資料夾不支援安全替換；原音樂檔未變更。");
+                ?? throw new IOException(LocalText.T("資料夾不支援安全替換；原音樂檔未變更。"));
             backupUri = renamedBackupUri;
             try
             {
                 backupUri = DocumentsContract.BuildDocumentUriUsingTree(request.TreeUri,
                     DocumentsContract.GetDocumentId(renamedBackupUri)) ?? renamedBackupUri;
                 if (!string.Equals(GetDisplayName(backupUri), backupName, StringComparison.Ordinal))
-                    throw new IOException("資料夾無法保留原檔備份名稱。");
+                    throw new IOException(LocalText.T("資料夾無法保留原檔備份名稱。"));
                 replacementUri = DocumentsContract.RenameDocument(_resolver, stagedUri, request.FileName);
                 if (replacementUri is not null)
                 {
                     replacementUri = DocumentsContract.BuildDocumentUriUsingTree(request.TreeUri,
                         DocumentsContract.GetDocumentId(replacementUri))
-                        ?? throw new IOException("無法將替換後的音樂檔綁回已授權資料夾。");
+                        ?? throw new IOException(LocalText.T("無法將替換後的音樂檔綁回已授權資料夾。"));
                 }
                 if (replacementUri is null || !string.Equals(GetDisplayName(replacementUri), request.FileName, StringComparison.Ordinal))
-                    throw new IOException("暫存封面檔無法換回原檔名。");
+                    throw new IOException(LocalText.T("暫存封面檔無法換回原檔名。"));
             }
             catch (Exception replaceError)
             {
@@ -221,9 +221,9 @@ internal sealed class AndroidMusicFolderService
                 try { restored = restoredUri is not null && string.Equals(GetDisplayName(restoredUri), request.FileName, StringComparison.Ordinal); }
                 catch { restored = false; }
                 if (!restored)
-                    throw new IOException($"替換失敗且無法自動還原；原檔備份仍保留為「{backupName}」。", replaceError);
+                    throw new IOException(LocalText.F("替換失敗且無法自動還原；原檔備份仍保留為「{0}」。", backupName), replaceError);
                 backupUri = null;
-                throw new IOException("封面寫入失敗，已還原原音樂檔。", replaceError);
+                throw new IOException(LocalText.T("封面寫入失敗，已還原原音樂檔。"), replaceError);
             }
 
             stagedUri = null;
@@ -292,13 +292,13 @@ internal sealed class AndroidMusicFolderService
         var lrcName = Path.ChangeExtension(request.FileName, ".lrc");
         var existingUri = FindSiblingUri(request.TreeUri, request.ParentDocumentId, lrcName);
         if (existingUri is not null && !overwrite)
-            throw new IOException("歌曲旁已出現同名 LRC，為避免覆蓋而取消儲存。");
+            throw new IOException(LocalText.T("歌曲旁已出現同名 LRC，為避免覆蓋而取消儲存。"));
 
         var parentUri = DocumentsContract.BuildDocumentUriUsingTree(request.TreeUri, request.ParentDocumentId)
-            ?? throw new IOException("找不到歌曲所在的資料夾。");
+            ?? throw new IOException(LocalText.T("找不到歌曲所在的資料夾。"));
         var outputUri = existingUri ?? CreateLrcDocument(parentUri, request.TreeUri, lrcName);
         await using var output = _resolver.OpenOutputStream(outputUri, "wt")
-            ?? throw new IOException("無法寫入選取的資料夾。");
+            ?? throw new IOException(LocalText.T("無法寫入選取的資料夾。"));
         await output.WriteAsync(new UTF8Encoding(false).GetBytes(lrc), cancellationToken);
         _manualRequests[request.Result] = request with { Lyrics = lrc };
         request.Result.HasLrc = true;
@@ -408,7 +408,7 @@ internal sealed class AndroidMusicFolderService
             try
             {
                 audioUri = Uri.Parse(saved.AudioReference)
-                    ?? throw new UriFormatException("歌單中的音樂位置無效。");
+                    ?? throw new UriFormatException(LocalText.T("歌單中的音樂位置無效。"));
             }
             catch
             {
@@ -482,7 +482,7 @@ internal sealed class AndroidMusicFolderService
     {
         var files = new List<AudioDocument>();
         var rootId = DocumentsContract.GetTreeDocumentId(treeUri)
-            ?? throw new IOException("無法讀取選取的資料夾。");
+            ?? throw new IOException(LocalText.T("無法讀取選取的資料夾。"));
         Visit(treeUri, rootId, string.Empty, files);
         return files;
     }
@@ -583,7 +583,7 @@ internal sealed class AndroidMusicFolderService
     private Uri CreateLrcDocument(Uri parentUri, Uri treeUri, string fileName)
     {
         var documentUri = DocumentsContract.CreateDocument(_resolver, parentUri, "application/octet-stream", fileName)
-            ?? throw new IOException("建立 LRC 失敗。");
+            ?? throw new IOException(LocalText.T("建立 LRC 失敗。"));
         var actualName = GetDisplayName(documentUri);
         if (string.Equals(actualName, fileName, StringComparison.OrdinalIgnoreCase))
             return documentUri;
@@ -596,7 +596,7 @@ internal sealed class AndroidMusicFolderService
         }
 
         DocumentsContract.DeleteDocument(_resolver, documentUri);
-        throw new IOException($"資料夾無法保留 .lrc 副檔名（建立為 {actualName ?? "未知檔名"}）。");
+        throw new IOException(LocalText.F("資料夾無法保留 .lrc 副檔名（建立為 {0}）。", actualName ?? LocalText.T("未知檔名")));
     }
 
     private bool TryRenameLrc(Uri treeUri, string parentDocumentId, string oldName, string newName)
@@ -628,19 +628,19 @@ internal sealed class AndroidMusicFolderService
         using var cursor = _resolver.Query(documentUri, [DocumentsContract.Document.ColumnFlags], null, null, null);
         if (cursor is null || !cursor.MoveToFirst() ||
             (((DocumentContractFlags)cursor.GetInt(0)) & DocumentContractFlags.SupportsRename) == 0)
-            throw new IOException("此資料夾不支援安全改名與替換；原音樂檔未修改。");
+            throw new IOException(LocalText.T("此資料夾不支援安全改名與替換；原音樂檔未修改。"));
     }
 
     private Uri CreateStagingDocument(Uri parentUri)
     {
         var name = $"singalong-stage-{Guid.NewGuid():N}.tmp";
         var uri = DocumentsContract.CreateDocument(_resolver, parentUri, "application/octet-stream", name)
-            ?? throw new IOException("無法在所選資料夾建立暫存音樂檔；原音樂檔未修改。");
+            ?? throw new IOException(LocalText.T("無法在所選資料夾建立暫存音樂檔；原音樂檔未修改。"));
         if (string.Equals(GetDisplayName(uri), name, StringComparison.Ordinal))
             return uri;
         try { DocumentsContract.DeleteDocument(_resolver, uri); }
         catch { }
-        throw new IOException("資料夾無法保留暫存檔名；原音樂檔未修改。");
+        throw new IOException(LocalText.T("資料夾無法保留暫存檔名；原音樂檔未修改。"));
     }
 
     private TrackMetadata ReadMetadata(Uri uri, string fileName)

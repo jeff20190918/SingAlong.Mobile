@@ -6,18 +6,18 @@ internal sealed class SettingsPage : ContentPage
 {
     private readonly Picker _appearancePicker = new()
     {
-        Title = "選擇外觀",
-        ItemsSource = new[] { "跟隨系統", "淺色", "深色" }
+        Title = LocalText.T("選擇外觀"),
+        ItemsSource = new[] { LocalText.T("跟隨系統"), LocalText.T("淺色"), LocalText.T("深色") }
     };
     private readonly Picker _accentPicker = new()
     {
-        Title = "選擇配色",
-        ItemsSource = new[] { "森林綠", "海岸藍", "紫藤灰", "陶土橘", "酒紅莓" }
+        Title = LocalText.T("選擇配色"),
+        ItemsSource = new[] { LocalText.T("森林綠"), LocalText.T("海岸藍"), LocalText.T("紫藤灰"), LocalText.T("陶土橘"), LocalText.T("酒紅莓") }
     };
 
     public SettingsPage()
     {
-        Title = "設定";
+        Title = LocalText.T("設定");
         var app = (App)Application.Current!;
         ThemePalette.Bind(this, VisualElement.BackgroundColorProperty, ThemePalette.PageBackground);
         ThemePalette.Bind(_appearancePicker, VisualElement.BackgroundColorProperty, ThemePalette.Surface);
@@ -25,13 +25,13 @@ internal sealed class SettingsPage : ContentPage
         ThemePalette.Bind(_accentPicker, VisualElement.BackgroundColorProperty, ThemePalette.Surface);
         ThemePalette.Bind(_accentPicker, Picker.TextColorProperty, ThemePalette.PrimaryText);
 
-        var heading = new Label { Text = "外觀", FontSize = 20, FontAttributes = FontAttributes.Bold };
-        var description = new Label { Text = "跟隨裝置外觀，或固定使用淺色／深色。變更會立即套用並保存。", FontSize = 14 };
-        var accentHeading = new Label { Text = "配色", FontSize = 16, FontAttributes = FontAttributes.Bold };
-        var accentDescription = new Label { Text = "上方選單選擇；下方色票比較五種強調色，其他介面也會同步調整。", FontSize = 14 };
-        var fontHeading = new Label { Text = "播放歌詞字體大小", FontSize = 16, FontAttributes = FontAttributes.Bold };
-        var fontDescription = new Label { Text = "只調整播放頁目前歌詞；變更會立即套用並保存。", FontSize = 14 };
-        var fontSizeLabel = new Label { Text = $"大小：{app.CurrentLyricFontSize:0}", FontSize = 14 };
+        var heading = new Label { Text = LocalText.T("外觀"), FontSize = 20, FontAttributes = FontAttributes.Bold };
+        var description = new Label { Text = LocalText.T("跟隨裝置外觀，或固定使用淺色／深色。變更會立即套用並保存。"), FontSize = 14 };
+        var accentHeading = new Label { Text = LocalText.T("配色"), FontSize = 16, FontAttributes = FontAttributes.Bold };
+        var accentDescription = new Label { Text = LocalText.T("上方選單選擇；下方色票比較五種強調色，其他介面也會同步調整。"), FontSize = 14 };
+        var fontHeading = new Label { Text = LocalText.T("播放歌詞字體大小"), FontSize = 16, FontAttributes = FontAttributes.Bold };
+        var fontDescription = new Label { Text = LocalText.T("只調整播放頁目前歌詞；變更會立即套用並保存。"), FontSize = 14 };
+        var fontSizeLabel = new Label { Text = LocalText.F("大小：{0:0}", app.CurrentLyricFontSize), FontSize = 14 };
         var fontSizeSlider = new Slider { Minimum = 16, Maximum = 36, Value = app.CurrentLyricFontSize };
         ThemePalette.Bind(heading, Label.TextColorProperty, ThemePalette.PrimaryText);
         ThemePalette.Bind(description, Label.TextColorProperty, ThemePalette.SecondaryText);
@@ -57,11 +57,11 @@ internal sealed class SettingsPage : ContentPage
         var accentTiles = new List<Border>();
         foreach (var (scheme, name) in new[]
         {
-            (ThemePalette.Forest, "森林綠"),
-            (ThemePalette.Ocean, "海岸藍"),
-            (ThemePalette.Violet, "紫藤灰"),
-            (ThemePalette.Terracotta, "陶土橘"),
-            (ThemePalette.Berry, "酒紅莓")
+            (ThemePalette.Forest, LocalText.T("森林綠")),
+            (ThemePalette.Ocean, LocalText.T("海岸藍")),
+            (ThemePalette.Violet, LocalText.T("紫藤灰")),
+            (ThemePalette.Terracotta, LocalText.T("陶土橘")),
+            (ThemePalette.Berry, LocalText.T("酒紅莓"))
         })
         {
             var swatch = new Border
@@ -103,7 +103,7 @@ internal sealed class SettingsPage : ContentPage
         }
         ((VerticalStackLayout)card.Content).Children.Insert(6, accentSamples);
 
-        var previewText = new Label { Text = "播放器預覽", FontAttributes = FontAttributes.Bold, VerticalTextAlignment = TextAlignment.Center };
+        var previewText = new Label { Text = LocalText.T("播放器預覽"), FontAttributes = FontAttributes.Bold, VerticalTextAlignment = TextAlignment.Center };
         ThemePalette.Bind(previewText, Label.TextColorProperty, ThemePalette.PlayerText);
         var playerPreview = new Border
         {
@@ -112,7 +112,7 @@ internal sealed class SettingsPage : ContentPage
             Content = previewText
         };
         ThemePalette.Bind(playerPreview, VisualElement.BackgroundColorProperty, ThemePalette.PlayerSurface);
-        var buttonPreview = new Button { Text = "主要按鈕", HeightRequest = 42, CornerRadius = 7 };
+        var buttonPreview = new Button { Text = LocalText.T("主要按鈕"), HeightRequest = 42, CornerRadius = 7 };
         ThemePalette.Bind(buttonPreview, VisualElement.BackgroundColorProperty, ThemePalette.Accent);
         ThemePalette.Bind(buttonPreview, Button.TextColorProperty, ThemePalette.AccentText);
         var preview = new Grid
@@ -124,11 +124,11 @@ internal sealed class SettingsPage : ContentPage
         Grid.SetColumn(buttonPreview, 1);
         ((VerticalStackLayout)card.Content).Children.Add(preview);
 
-        var listPreviewHeading = new Label { Text = "歌單選取預覽", FontSize = 14, FontAttributes = FontAttributes.Bold };
+        var listPreviewHeading = new Label { Text = LocalText.T("歌單選取預覽"), FontSize = 14, FontAttributes = FontAttributes.Bold };
         ThemePalette.Bind(listPreviewHeading, Label.TextColorProperty, ThemePalette.PrimaryText);
-        var listPreviewTitle = new Label { Text = "歌名 — 歌手", FontSize = 14, FontAttributes = FontAttributes.Bold };
-        var listPreviewFolder = new Label { Text = "音樂資料夾", FontSize = 12 };
-        var listPreviewStatus = new Label { Text = "有 LRC", FontSize = 12, VerticalTextAlignment = TextAlignment.Center };
+        var listPreviewTitle = new Label { Text = LocalText.T("歌名 — 歌手"), FontSize = 14, FontAttributes = FontAttributes.Bold };
+        var listPreviewFolder = new Label { Text = LocalText.T("音樂資料夾"), FontSize = 12 };
+        var listPreviewStatus = new Label { Text = LocalText.T("有 LRC"), FontSize = 12, VerticalTextAlignment = TextAlignment.Center };
         ThemePalette.Bind(listPreviewTitle, Label.TextColorProperty, ThemePalette.PrimaryText);
         ThemePalette.Bind(listPreviewFolder, Label.TextColorProperty, ThemePalette.MutedText);
         ThemePalette.Bind(listPreviewStatus, Label.TextColorProperty, ThemePalette.SecondaryText);
@@ -155,11 +155,11 @@ internal sealed class SettingsPage : ContentPage
         ((VerticalStackLayout)card.Content).Children.Add(listPreviewHeading);
         ((VerticalStackLayout)card.Content).Children.Add(listPreview);
 
-        var versionHeading = new Label { Text = "版本與更新", FontSize = 16, FontAttributes = FontAttributes.Bold };
-        var versionLabel = new Label { Text = $"目前版本：{AppVersion.Current}", FontSize = 14 };
-        var versionDescription = new Label { Text = "從 GitHub 檢查最新版本；確認後開啟下載頁，程式不會自動取代檔案。", FontSize = 14 };
-        var checkUpdateButton = new Button { Text = "檢查更新", HeightRequest = 42, CornerRadius = 7 };
-        var openReleasesButton = new Button { Text = "開啟下載頁", HeightRequest = 42, CornerRadius = 7 };
+        var versionHeading = new Label { Text = LocalText.T("版本與更新"), FontSize = 16, FontAttributes = FontAttributes.Bold };
+        var versionLabel = new Label { Text = LocalText.F("目前版本：{0}", AppVersion.Current), FontSize = 14 };
+        var versionDescription = new Label { Text = LocalText.T("從 GitHub 檢查最新版本；確認後開啟下載頁，程式不會自動取代檔案。"), FontSize = 14 };
+        var checkUpdateButton = new Button { Text = LocalText.T("檢查更新"), HeightRequest = 42, CornerRadius = 7 };
+        var openReleasesButton = new Button { Text = LocalText.T("開啟下載頁"), HeightRequest = 42, CornerRadius = 7 };
         ThemePalette.Bind(versionHeading, Label.TextColorProperty, ThemePalette.PrimaryText);
         ThemePalette.Bind(versionLabel, Label.TextColorProperty, ThemePalette.SecondaryText);
         ThemePalette.Bind(versionDescription, Label.TextColorProperty, ThemePalette.SecondaryText);
@@ -176,7 +176,7 @@ internal sealed class SettingsPage : ContentPage
                 var release = await AppUpdateService.GetLatestReleaseAsync();
                 if (release is null)
                 {
-                    await DisplayAlert("版本更新", "目前無法取得版本資訊，請稍後再試。", "知道了");
+                    await DisplayAlert(LocalText.T("版本更新"), LocalText.T("目前無法取得版本資訊，請稍後再試。"), LocalText.T("知道了"));
                 }
                 else if (AppVersion.IsNewer(release.Version, AppVersion.Current))
                 {
@@ -185,18 +185,18 @@ internal sealed class SettingsPage : ContentPage
                         : $"\n\n{release.Notes.Trim()}";
                     if (notes.Length > 1200)
                         notes = $"\n\n{notes[..1200]}…";
-                    var open = await DisplayAlert("有新版本", $"最新版本：{release.Version}\n目前版本：{AppVersion.Current}{notes}", "開啟下載頁", "稍後");
+                    var open = await DisplayAlert(LocalText.T("有新版本"), LocalText.F("最新版本：{0}\n目前版本：{1}{2}", release.Version, AppVersion.Current, notes), LocalText.T("開啟下載頁"), LocalText.T("稍後"));
                     if (open)
                         await AppUpdateService.OpenReleaseAsync(release);
                 }
                 else
                 {
-                    await DisplayAlert("版本更新", $"目前已是最新版本（{AppVersion.Current}）。\n可從 GitHub Releases 手動下載安裝檔。", "知道了");
+                    await DisplayAlert(LocalText.T("版本更新"), LocalText.F("目前已是最新版本（{0}）。\n可從 GitHub Releases 手動下載安裝檔。", AppVersion.Current), LocalText.T("知道了"));
                 }
             }
             catch
             {
-                await DisplayAlert("版本更新", "目前無法取得版本資訊，請稍後再試。", "知道了");
+                await DisplayAlert(LocalText.T("版本更新"), LocalText.T("目前無法取得版本資訊，請稍後再試。"), LocalText.T("知道了"));
             }
             finally
             {
@@ -207,6 +207,20 @@ internal sealed class SettingsPage : ContentPage
         updateActions.Children.Add(checkUpdateButton);
         updateActions.Children.Add(openReleasesButton);
         var settingsStack = (VerticalStackLayout)card.Content;
+        var languageHeading = new Label { Text = LocalText.T("介面語言"), FontSize = 16, FontAttributes = FontAttributes.Bold };
+        var languagePicker = new Picker { Title = LocalText.T("選擇語言"), ItemsSource = new[] { LocalText.T("跟隨系統") }.Concat(LocalText.Names).ToArray() };
+        ThemePalette.Bind(languageHeading, Label.TextColorProperty, ThemePalette.PrimaryText);
+        ThemePalette.Bind(languagePicker, VisualElement.BackgroundColorProperty, ThemePalette.Surface);
+        ThemePalette.Bind(languagePicker, Picker.TextColorProperty, ThemePalette.PrimaryText);
+        languagePicker.SelectedIndex = Array.IndexOf(LocalText.Codes, LocalText.Selection) + 1;
+        languagePicker.SelectedIndexChanged += async (_, _) =>
+        {
+            if (languagePicker.SelectedIndex < 0) return;
+            LocalText.Save(languagePicker.SelectedIndex == 0 ? "System" : LocalText.Codes[languagePicker.SelectedIndex - 1]);
+            await DisplayAlert(LocalText.T("介面語言"), LocalText.T("語言已儲存，重新啟動 App 後套用所有頁面。"), LocalText.T("確定"));
+        };
+        settingsStack.Children.Insert(0, languagePicker);
+        settingsStack.Children.Insert(0, languageHeading);
         settingsStack.Children.Insert(0, updateActions);
         settingsStack.Children.Insert(0, versionDescription);
         settingsStack.Children.Insert(0, versionLabel);
@@ -230,7 +244,7 @@ internal sealed class SettingsPage : ContentPage
         fontSizeSlider.ValueChanged += (_, args) =>
         {
             app.SetCurrentLyricFontSize(args.NewValue);
-            fontSizeLabel.Text = $"大小：{args.NewValue:0}";
+            fontSizeLabel.Text = LocalText.F("大小：{0:0}", args.NewValue);
         };
         _appearancePicker.SelectedIndexChanged += (_, _) =>
         {

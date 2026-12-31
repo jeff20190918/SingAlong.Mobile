@@ -20,9 +20,9 @@ internal sealed class FullPlayerPage : ContentPage
     private double _duration;
     private int _loadGeneration;
     private readonly Slider _seek = new() { Minimum = 0, Maximum = 1 };
-    private readonly Button _previous = new() { Text = "上一首" };
-    private readonly Button _play = new() { Text = "播放" };
-    private readonly Button _next = new() { Text = "下一首" };
+    private readonly Button _previous = new() { Text = LocalText.T("上一首") };
+    private readonly Button _play = new() { Text = LocalText.T("播放") };
+    private readonly Button _next = new() { Text = LocalText.T("下一首") };
     private readonly Grid _layout = new();
     private readonly Grid _playbackLayout;
     private readonly VerticalStackLayout _playerColumn = new() { Spacing = 12, HorizontalOptions = LayoutOptions.Fill };
@@ -60,7 +60,7 @@ internal sealed class FullPlayerPage : ContentPage
         _lines = lines;
         _currentTrack = track;
         _changeTrack = changeTrack;
-        Title = "播放";
+        Title = LocalText.T("播放");
         ThemePalette.Bind(this, VisualElement.BackgroundColorProperty, ThemePalette.PageBackground);
         _previous.BackgroundColor = Colors.Transparent;
         ThemePalette.Bind(_previous, Button.TextColorProperty, ThemePalette.PlayerText);
@@ -73,8 +73,8 @@ internal sealed class FullPlayerPage : ContentPage
         ThemePalette.Bind(_position, Label.TextColorProperty, ThemePalette.PlayerSecondaryText);
         _previous.Text = "|◀";
         _next.Text = "▶|";
-        SemanticProperties.SetDescription(_previous, "上一首");
-        SemanticProperties.SetDescription(_next, "下一首");
+        SemanticProperties.SetDescription(_previous, LocalText.T("上一首"));
+        SemanticProperties.SetDescription(_next, LocalText.T("下一首"));
         _previous.IsEnabled = _next.IsEnabled = hasMultipleTracks;
         _previous.Clicked += (_, _) => _changeTrack(-1);
         _next.Clicked += (_, _) => _changeTrack(1);
@@ -124,9 +124,9 @@ internal sealed class FullPlayerPage : ContentPage
         };
         ThemePalette.Bind(_coverFrame, VisualElement.BackgroundColorProperty, ThemePalette.PlayerSurface);
         ThemePalette.Bind(_coverFrame, Border.StrokeProperty, ThemePalette.BorderBrush);
-        var importArtwork = CreateArtworkButton("載入圖片", async (_, _) => await ImportArtworkAsync());
-        var pasteArtwork = CreateArtworkButton("貼上圖片", async (_, _) => await PasteArtworkAsync());
-        var searchArtwork = CreateArtworkButton("搜尋封面", async (_, _) =>
+        var importArtwork = CreateArtworkButton(LocalText.T("載入圖片"), async (_, _) => await ImportArtworkAsync());
+        var pasteArtwork = CreateArtworkButton(LocalText.T("貼上圖片"), async (_, _) => await PasteArtworkAsync());
+        var searchArtwork = CreateArtworkButton(LocalText.T("搜尋封面"), async (_, _) =>
         {
             await SearchHintSession.ShowOnceAsync(this);
             await ArtworkStore.SearchOnlineAsync(_currentTrack);
@@ -286,7 +286,7 @@ internal sealed class FullPlayerPage : ContentPage
         _lyricColorResources.Clear();
         if (_lines.Count == 0)
         {
-            var empty = new Label { Text = "這首歌尚無歌詞", FontSize = 22, HorizontalTextAlignment = TextAlignment.Center };
+            var empty = new Label { Text = LocalText.T("這首歌尚無歌詞"), FontSize = 22, HorizontalTextAlignment = TextAlignment.Center };
             ThemePalette.Bind(empty, Label.TextColorProperty, ThemePalette.PlayerSecondaryText);
             _lyrics.Children.Add(empty);
         }
@@ -326,7 +326,7 @@ internal sealed class FullPlayerPage : ContentPage
     {
         try
         {
-            var file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "選擇歌手或專輯圖片", FileTypes = FilePickerFileType.Images });
+            var file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = LocalText.T("選擇歌手或專輯圖片"), FileTypes = FilePickerFileType.Images });
             if (file is null) return;
             await using var stream = await file.OpenReadAsync();
             await ArtworkStore.EmbedImageAsync(_audioPath, stream);
@@ -334,7 +334,7 @@ internal sealed class FullPlayerPage : ContentPage
         }
         catch (Exception error)
         {
-            await DisplayAlert("載入圖片失敗", error.Message, "確定");
+            await DisplayAlert(LocalText.T("載入圖片失敗"), error.Message, LocalText.T("確定"));
         }
     }
 
@@ -347,7 +347,7 @@ internal sealed class FullPlayerPage : ContentPage
         }
         catch (Exception error)
         {
-            await DisplayAlert("貼上圖片失敗", error.Message, "確定");
+            await DisplayAlert(LocalText.T("貼上圖片失敗"), error.Message, LocalText.T("確定"));
         }
     }
 
@@ -507,7 +507,7 @@ internal sealed class FullPlayerPage : ContentPage
         if (_play.Text != playText)
         {
             _play.Text = playText;
-            SemanticProperties.SetDescription(_play, isPlaying ? "暫停" : "播放");
+            SemanticProperties.SetDescription(_play, isPlaying ? LocalText.T("暫停") : LocalText.T("播放"));
         }
         if (_play.IsEnabled != ready) _play.IsEnabled = ready;
 

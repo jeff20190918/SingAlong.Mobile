@@ -2,8 +2,8 @@ namespace SingAlong.Mobile;
 
 internal static class AppVersion
 {
-    public const string Current = "0.2.60";
-    public const int Build = 260;
+    public const string Current = "0.2.61";
+    public const int Build = 261;
     public const string RepositoryUrl = "https://github.com/jeff20190918/SingAlong.Mobile";
     public const string ReleasesUrl = RepositoryUrl + "/releases";
     public const string LatestReleaseApiUrl = "https://api.github.com/repos/jeff20190918/SingAlong.Mobile/releases/latest";

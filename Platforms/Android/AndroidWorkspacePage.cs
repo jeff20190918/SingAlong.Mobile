@@ -30,27 +30,27 @@ internal sealed class AndroidPlayerPage : ContentView
     private readonly MediaPlayer _player = new();
     private ApePlayback? _apePlayback;
     private readonly CollectionView _trackList;
-    private readonly SearchBar _trackSearch = new() { Placeholder = "搜尋歌名、歌手或資料夾", HeightRequest = 42 };
+    private readonly SearchBar _trackSearch = new() { Placeholder = LocalText.T("搜尋歌名、歌手或資料夾"), HeightRequest = 42 };
     private enum LyricsFilter { All, HasLrc, NoLrc }
     private LyricsFilter _lyricsFilter;
-    private readonly Button _allTracksFilter = new() { Text = "✓ 全部", FontSize = 12, HeightRequest = 34, Padding = new Thickness(4, 0), CornerRadius = 6 };
-    private readonly Button _tracksWithLrcFilter = new() { Text = "有 LRC", FontSize = 12, HeightRequest = 34, Padding = new Thickness(4, 0), CornerRadius = 6 };
-    private readonly Button _tracksWithoutLrcFilter = new() { Text = "無 LRC", FontSize = 12, HeightRequest = 34, Padding = new Thickness(4, 0), CornerRadius = 6 };
+    private readonly Button _allTracksFilter = new() { Text = LocalText.T("✓ 全部"), FontSize = 12, HeightRequest = 34, Padding = new Thickness(4, 0), CornerRadius = 6 };
+    private readonly Button _tracksWithLrcFilter = new() { Text = LocalText.T("有 LRC"), FontSize = 12, HeightRequest = 34, Padding = new Thickness(4, 0), CornerRadius = 6 };
+    private readonly Button _tracksWithoutLrcFilter = new() { Text = LocalText.T("無 LRC"), FontSize = 12, HeightRequest = 34, Padding = new Thickness(4, 0), CornerRadius = 6 };
     private bool _updatingTrackFilter;
     private bool _trackFilterRefreshQueued;
     private readonly HashSet<TrackResult> _observedTracks = [];
-    private readonly Label _trackTitle = new() { Text = "選擇歌曲", FontSize = 14, LineBreakMode = LineBreakMode.TailTruncation };
-    private readonly Label _current = new() { Text = "播放時會顯示目前歌詞", FontSize = 21, FontAttributes = FontAttributes.Bold, MaxLines = 3, LineBreakMode = LineBreakMode.WordWrap };
+    private readonly Label _trackTitle = new() { Text = LocalText.T("選擇歌曲"), FontSize = 14, LineBreakMode = LineBreakMode.TailTruncation };
+    private readonly Label _current = new() { Text = LocalText.T("播放時會顯示目前歌詞"), FontSize = 21, FontAttributes = FontAttributes.Bold, MaxLines = 3, LineBreakMode = LineBreakMode.WordWrap };
     private readonly Label _position = new() { Text = "00:00 / 00:00" };
-    private readonly Label _searchProgress = new() { Text = "搜尋清單中尚無歌詞的歌曲", FontSize = 12, LineBreakMode = LineBreakMode.TailTruncation };
-    private readonly Button _searchFolder = new() { Text = "搜尋缺少歌詞", CornerRadius = 8, HeightRequest = 40, Padding = new Thickness(10, 0) };
-    private readonly Button _rescanFolder = new() { Text = "重新掃描", CornerRadius = 8, HeightRequest = 42, Padding = new Thickness(8, 0) };
-    private readonly Button _chooseFolder = new() { Text = "選擇資料夾", CornerRadius = 8, HeightRequest = 42, Padding = new Thickness(8, 0) };
-    private readonly Button _openLyrics = new() { Text = "歌詞校正", CornerRadius = 8, HeightRequest = 42, Padding = new Thickness(8, 0) };
-    private readonly Button _editMetadata = new() { Text = "編輯歌曲資料", IsEnabled = false, HeightRequest = 38 };
-    private readonly Button _openArtwork = new() { Text = "處理歌曲封面", IsEnabled = false, HeightRequest = 38 };
+    private readonly Label _searchProgress = new() { Text = LocalText.T("搜尋清單中尚無歌詞的歌曲"), FontSize = 12, LineBreakMode = LineBreakMode.TailTruncation };
+    private readonly Button _searchFolder = new() { Text = LocalText.T("搜尋缺少歌詞"), CornerRadius = 8, HeightRequest = 40, Padding = new Thickness(10, 0) };
+    private readonly Button _rescanFolder = new() { Text = LocalText.T("重新掃描"), CornerRadius = 8, HeightRequest = 42, Padding = new Thickness(8, 0) };
+    private readonly Button _chooseFolder = new() { Text = LocalText.T("選擇資料夾"), CornerRadius = 8, HeightRequest = 42, Padding = new Thickness(8, 0) };
+    private readonly Button _openLyrics = new() { Text = LocalText.T("歌詞校正"), CornerRadius = 8, HeightRequest = 42, Padding = new Thickness(8, 0) };
+    private readonly Button _editMetadata = new() { Text = LocalText.T("編輯歌曲資料"), IsEnabled = false, HeightRequest = 46, FontSize = 13, Padding = new Thickness(6, 2) };
+    private readonly Button _openArtwork = new() { Text = LocalText.T("處理歌曲封面"), IsEnabled = false, HeightRequest = 46, FontSize = 13, Padding = new Thickness(6, 2) };
     private readonly Slider _seek = new() { Minimum = 0, Maximum = 1 };
-    private readonly Button _play = new() { Text = "播放", IsEnabled = false };
+    private readonly Button _play = new() { Text = LocalText.T("播放"), IsEnabled = false };
     private TrackResult? _selected;
     private AndroidMusicFolderService.ManualAlignmentRequest? _request;
     private bool _prepared;
@@ -123,7 +123,7 @@ internal sealed class AndroidPlayerPage : ContentView
         audioAttributes.SetContentType(AudioContentType.Music);
         _player.SetAudioAttributes(audioAttributes.Build());
         _trackList = new CollectionView { ItemsSource = tracks, SelectionMode = SelectionMode.Single };
-        var noMatches = new Label { Text = "沒有符合的歌曲，請調整搜尋文字或選擇資料夾。", Margin = 8 };
+        var noMatches = new Label { Text = LocalText.T("沒有符合的歌曲，請調整搜尋文字或選擇資料夾。"), Margin = 8 };
         ThemePalette.Bind(noMatches, Label.TextColorProperty, ThemePalette.MutedText);
         _trackList.EmptyView = noMatches;
         _trackList.ItemTemplate = new DataTemplate(() =>
@@ -204,7 +204,7 @@ internal sealed class AndroidPlayerPage : ContentView
                 return;
             _player.SeekTo(0);
             _seek.Value = 0;
-            _play.Text = "播放";
+            _play.Text = LocalText.T("播放");
             UpdatePosition();
         });
         ThemePalette.Bind(_play, VisualElement.BackgroundColorProperty, ThemePalette.Gold);
@@ -242,7 +242,7 @@ internal sealed class AndroidPlayerPage : ContentView
         ThemePalette.Bind(playerCard, Border.StrokeProperty, ThemePalette.PlayerSurface);
         var playlistHeader = new Grid
         {
-            Children = { new Label { Text = "歌曲清單", FontSize = 17, FontAttributes = FontAttributes.Bold, VerticalTextAlignment = TextAlignment.Center } }
+            Children = { new Label { Text = LocalText.T("歌曲清單"), FontSize = 17, FontAttributes = FontAttributes.Bold, VerticalTextAlignment = TextAlignment.Center } }
         };
         ThemePalette.Bind((Label)playlistHeader.Children[0], Label.TextColorProperty, ThemePalette.PrimaryText);
         var trackFilters = new Grid
@@ -317,7 +317,7 @@ internal sealed class AndroidPlayerPage : ContentView
         try { _player.Reset(); }
         catch { }
         _prepared = false;
-        _play.Text = "播放";
+        _play.Text = LocalText.T("播放");
         _seek.Value = 0;
         _position.Text = "00:00 / 00:00";
     }
@@ -389,9 +389,9 @@ internal sealed class AndroidPlayerPage : ContentView
     private void SetLyricsFilter(LyricsFilter filter)
     {
         _lyricsFilter = filter;
-        _allTracksFilter.Text = filter == LyricsFilter.All ? "✓ 全部" : "全部";
-        _tracksWithLrcFilter.Text = filter == LyricsFilter.HasLrc ? "✓ 有 LRC" : "有 LRC";
-        _tracksWithoutLrcFilter.Text = filter == LyricsFilter.NoLrc ? "✓ 無 LRC" : "無 LRC";
+        _allTracksFilter.Text = filter == LyricsFilter.All ? LocalText.T("✓ 全部") : LocalText.T("全部");
+        _tracksWithLrcFilter.Text = filter == LyricsFilter.HasLrc ? LocalText.T("✓ 有 LRC") : LocalText.T("有 LRC");
+        _tracksWithoutLrcFilter.Text = filter == LyricsFilter.NoLrc ? LocalText.T("✓ 無 LRC") : LocalText.T("無 LRC");
         RefreshTrackFilter();
     }
 
@@ -413,15 +413,15 @@ internal sealed class AndroidPlayerPage : ContentView
             _trackList.SelectedItem = selected;
         if (_selected is null || _service.GetManualAlignmentRequest(_selected) is not { } request)
         {
-            _trackTitle.Text = "選擇歌曲";
+            _trackTitle.Text = LocalText.T("選擇歌曲");
             _request = null;
             _prepared = false;
             _play.IsEnabled = false;
             _openLyrics.IsEnabled = false;
             _editMetadata.IsEnabled = false;
             _openArtwork.IsEnabled = false;
-            _play.Text = "播放";
-            _current.Text = "播放時會顯示目前歌詞";
+            _play.Text = LocalText.T("播放");
+            _current.Text = LocalText.T("播放時會顯示目前歌詞");
             return;
         }
         _trackTitle.Text = _selected.DisplayTitle;
@@ -431,10 +431,10 @@ internal sealed class AndroidPlayerPage : ContentView
         _openLyrics.IsEnabled = true;
         _editMetadata.IsEnabled = true;
         _openArtwork.IsEnabled = true;
-        _current.Text = string.IsNullOrWhiteSpace(request.Lyrics) ? "這首歌還沒有歌詞，按「搜尋缺少歌詞」試試。" : "按播放後會顯示目前歌詞。";
+        _current.Text = string.IsNullOrWhiteSpace(request.Lyrics) ? LocalText.T("這首歌還沒有歌詞，按「搜尋缺少歌詞」試試。") : LocalText.T("按播放後會顯示目前歌詞。");
         _prepared = false;
         _play.IsEnabled = false;
-        _play.Text = "播放";
+        _play.Text = LocalText.T("播放");
         try
         {
             _player.Reset();
@@ -446,7 +446,7 @@ internal sealed class AndroidPlayerPage : ContentView
             _player.SetDataSource(Android.App.Application.Context, request.AudioUri);
             _player.PrepareAsync();
         }
-        catch (Exception ex) { _current.Text = $"無法播放：{ex.Message}"; }
+        catch (Exception ex) { _current.Text = LocalText.F("無法播放：{0}", ex.Message); }
     }
 
     private async void OnEditMetadataClicked(object? sender, EventArgs e)
@@ -461,18 +461,18 @@ internal sealed class AndroidPlayerPage : ContentView
                 _player.Reset();
                 _prepared = false;
                 _play.IsEnabled = false;
-                _play.Text = "播放";
+                _play.Text = LocalText.T("播放");
                 _apePlayback?.Dispose();
                 _apePlayback = null;
                 _usesApePlayback = false;
                 try
                 {
                     await _service.UpdateMetadataAsync(track, title, artist, album, year, trackNumber, CancellationToken.None);
-                    _searchProgress.Text = track.Status;
+                    _searchProgress.Text = LocalText.Status(track.Status);
                 }
                 catch (Exception ex)
                 {
-                    _searchProgress.Text = $"歌曲資料儲存失敗：{ex.Message}";
+                    _searchProgress.Text = LocalText.F("歌曲資料儲存失敗：{0}", ex.Message);
                     throw;
                 }
                 finally
@@ -488,7 +488,7 @@ internal sealed class AndroidPlayerPage : ContentView
         var pending = _tracks.Where(track => !track.HasLyrics).ToArray();
         if (pending.Length == 0)
         {
-            _searchProgress.Text = "清單中的歌曲都已有歌詞。";
+            _searchProgress.Text = LocalText.T("清單中的歌曲都已有歌詞。");
             return;
         }
 
@@ -498,7 +498,7 @@ internal sealed class AndroidPlayerPage : ContentView
         for (var index = 0; index < pending.Length; index++)
         {
             var track = pending[index];
-            _searchProgress.Text = $"搜尋歌詞：{index + 1}/{pending.Length}　{track.Title}";
+            _searchProgress.Text = LocalText.F("搜尋歌詞：{0}/{1}　{2}", index + 1, pending.Length, track.Title);
             try
             {
                 await _service.SearchLyricsAsync(track, CancellationToken.None);
@@ -511,9 +511,9 @@ internal sealed class AndroidPlayerPage : ContentView
             }
         }
 
-        _searchProgress.Text = $"搜尋完成：找到 {found} 首，未找到 {pending.Length - found - failed} 首，失敗 {failed} 首。";
+        _searchProgress.Text = LocalText.F("搜尋完成：找到 {0} 首，未找到 {1} 首，失敗 {2} 首。", found, pending.Length - found - failed, failed);
         if (_service.GetManualAlignmentRequest(pending[0]) is { } request && !await _service.SavePlaylistAsync(request.TreeUri))
-            _searchProgress.Text += " 歌單未能儲存。";
+            _searchProgress.Text += LocalText.T(" 歌單未能儲存。");
         _searchFolder.IsEnabled = _tracks.Any(track => !track.HasLyrics);
     }
 
@@ -528,7 +528,7 @@ internal sealed class AndroidPlayerPage : ContentView
     private void OnPlayerError(object? sender, MediaPlayer.ErrorEventArgs e)
     {
         e.Handled = true;
-        MainThread.BeginInvokeOnMainThread(() => _current.Text = "此音訊格式無法播放。請確認手機是否支援該格式。");
+        MainThread.BeginInvokeOnMainThread(() => _current.Text = LocalText.T("此音訊格式無法播放。請確認手機是否支援該格式。"));
     }
 
     private void UpdatePosition()
@@ -546,7 +546,7 @@ internal sealed class AndroidPlayerPage : ContentView
         if (timed.Length > 0)
         {
             var currentLine = timed.LastOrDefault(line => line.Time <= current);
-            _current.Text = currentLine.Time <= current ? currentLine.Text ?? "" : "播放時會顯示目前歌詞";
+            _current.Text = currentLine.Time <= current ? currentLine.Text ?? "" : LocalText.T("播放時會顯示目前歌詞");
         }
         else if (lines.Length > 0)
         {
@@ -560,17 +560,17 @@ internal sealed class AndroidPlayerPage : ContentView
         try
         {
             var stream = Android.App.Application.Context.ContentResolver?.OpenInputStream(uri)
-                ?? throw new IOException("無法讀取 APE 音訊。");
+                ?? throw new IOException(LocalText.T("無法讀取 APE 音訊。"));
             var player = _apePlayback ??= CreateApePlayback();
             player.Load(stream);
             _usesApePlayback = true;
             _prepared = true;
             _play.IsEnabled = true;
-            _current.Text = "已載入 APE，按播放開始。";
+            _current.Text = LocalText.T("已載入 APE，按播放開始。");
         }
         catch (Exception ex)
         {
-            _current.Text = $"無法播放 APE：{ex.Message}";
+            _current.Text = LocalText.F("無法播放 APE：{0}", ex.Message);
         }
     }
 
@@ -583,14 +583,14 @@ internal sealed class AndroidPlayerPage : ContentView
                 return;
             player.Seek(0);
             _seek.Value = 0;
-            _play.Text = "播放";
+            _play.Text = LocalText.T("播放");
             UpdatePosition();
         });
         player.Failed += () => MainThread.BeginInvokeOnMainThread(() =>
         {
             _prepared = false;
             _play.IsEnabled = false;
-            _current.Text = "APE 解碼失敗。";
+            _current.Text = LocalText.T("APE 解碼失敗。");
         });
         return player;
     }
@@ -614,7 +614,7 @@ internal sealed class AndroidLyricsPage : ContentPage
     private readonly MediaPlayer _player = new();
     private ApePlayback? _apePlayback;
     private readonly ObservableCollection<LyricLine> _lines = [];
-    private readonly Label _selectedTitle = new() { Text = "先選擇歌曲", FontSize = 18, FontAttributes = FontAttributes.Bold, LineBreakMode = LineBreakMode.TailTruncation };
+    private readonly Label _selectedTitle = new() { Text = LocalText.T("先選擇歌曲"), FontSize = 18, FontAttributes = FontAttributes.Bold, LineBreakMode = LineBreakMode.TailTruncation };
     private readonly Label _coverGlyph = new() { Text = "♫", FontSize = 64, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center };
     private readonly Microsoft.Maui.Controls.Image _coverImage = new()
     {
@@ -625,20 +625,20 @@ internal sealed class AndroidLyricsPage : ContentPage
         VerticalOptions = LayoutOptions.Center,
         IsVisible = false
     };
-    private readonly Button _importArtwork = new() { Text = "載入圖片", FontSize = 13, Padding = new Thickness(12, 4), CornerRadius = 6 };
-    private readonly Button _searchArtwork = new() { Text = "搜尋封面", FontSize = 13, Padding = new Thickness(12, 4), CornerRadius = 6 };
-    private readonly Button _pasteArtwork = new() { Text = "貼上圖片", FontSize = 13, Padding = new Thickness(12, 4), CornerRadius = 6 };
-    private readonly Label _status = new() { Text = "選擇歌曲後顯示歌詞狀態", FontSize = 13 };
-    private readonly Label _currentLyric = new() { Text = "播放時會顯示目前歌詞", FontSize = 18, FontAttributes = FontAttributes.Bold, MaxLines = 2, LineBreakMode = LineBreakMode.TailTruncation };
+    private readonly Button _importArtwork = new() { Text = LocalText.T("載入圖片"), FontSize = 13, Padding = new Thickness(12, 4), CornerRadius = 6 };
+    private readonly Button _searchArtwork = new() { Text = LocalText.T("搜尋封面"), FontSize = 13, Padding = new Thickness(12, 4), CornerRadius = 6 };
+    private readonly Button _pasteArtwork = new() { Text = LocalText.T("貼上圖片"), FontSize = 13, Padding = new Thickness(12, 4), CornerRadius = 6 };
+    private readonly Label _status = new() { Text = LocalText.T("選擇歌曲後顯示歌詞狀態"), FontSize = 13 };
+    private readonly Label _currentLyric = new() { Text = LocalText.T("播放時會顯示目前歌詞"), FontSize = 18, FontAttributes = FontAttributes.Bold, MaxLines = 2, LineBreakMode = LineBreakMode.TailTruncation };
     private readonly Label _position = new() { Text = "00:00 / 00:00" };
     private readonly Slider _seek = new() { Minimum = 0, Maximum = 1 };
     private readonly Button _previous = new() { Text = "|◀" };
-    private readonly Button _play = new() { Text = "播放", IsEnabled = false };
+    private readonly Button _play = new() { Text = LocalText.T("播放"), IsEnabled = false };
     private readonly Button _next = new() { Text = "▶|" };
-    private readonly Button _paste = new() { Text = "貼上／更換歌詞", IsEnabled = false };
-    private readonly Button _save = new() { Text = "儲存 LRC", IsEnabled = false };
-    private readonly Button _earlier = new() { Text = "−0.5 秒", IsEnabled = false };
-    private readonly Button _later = new() { Text = "+0.5 秒", IsEnabled = false };
+    private readonly Button _paste = new() { Text = LocalText.T("貼上／更換歌詞"), IsEnabled = false };
+    private readonly Button _save = new() { Text = LocalText.T("儲存 LRC"), IsEnabled = false };
+    private readonly Button _earlier = new() { Text = LocalText.T("−0.5 秒"), IsEnabled = false };
+    private readonly Button _later = new() { Text = LocalText.T("+0.5 秒"), IsEnabled = false };
     private readonly Label _count = new() { TextColor = Color.FromArgb("#63716B"), VerticalTextAlignment = TextAlignment.Center };
     private CollectionView? _playbackLyricsList;
     private TrackResult? _selected;
@@ -661,7 +661,7 @@ internal sealed class AndroidLyricsPage : ContentPage
         if (playbackOnly)
             _player.SetWakeMode(Android.App.Application.Context, Android.OS.WakeLockFlags.Partial);
         _startPlaybackWhenReady = playbackOnly;
-        Title = playbackOnly ? "播放" : "歌詞校正";
+        Title = playbackOnly ? LocalText.T("播放") : LocalText.T("歌詞校正");
         ThemePalette.Bind(this, VisualElement.BackgroundColorProperty, ThemePalette.PageBackground);
         ThemePalette.Bind(_selectedTitle, Label.TextColorProperty, ThemePalette.PrimaryText);
         ThemePalette.Bind(_status, Label.TextColorProperty, ThemePalette.SecondaryText);
@@ -709,8 +709,8 @@ internal sealed class AndroidLyricsPage : ContentPage
         ThemePalette.Bind(_previous, Button.TextColorProperty, ThemePalette.PlayerText);
         _next.BackgroundColor = Colors.Transparent;
         ThemePalette.Bind(_next, Button.TextColorProperty, ThemePalette.PlayerText);
-        SemanticProperties.SetDescription(_previous, "上一首");
-        SemanticProperties.SetDescription(_next, "下一首");
+        SemanticProperties.SetDescription(_previous, LocalText.T("上一首"));
+        SemanticProperties.SetDescription(_next, LocalText.T("下一首"));
         _previous.WidthRequest = _next.WidthRequest = 56;
         _previous.HeightRequest = _next.HeightRequest = 52;
         _previous.Padding = _next.Padding = new Thickness(0);
@@ -740,7 +740,7 @@ internal sealed class AndroidLyricsPage : ContentPage
             }
             catch (Exception error)
             {
-                await DisplayAlert("無法開啟搜尋", $"請確認手機已安裝瀏覽器並可連上網路。\n{error.Message}", "確定");
+                await DisplayAlert(LocalText.T("無法開啟搜尋"), LocalText.F("請確認手機已安裝瀏覽器並可連上網路。\n{0}", error.Message), LocalText.T("確定"));
             }
         };
         _pasteArtwork.Clicked += async (_, _) =>
@@ -752,7 +752,7 @@ internal sealed class AndroidLyricsPage : ContentPage
             }
             catch (Exception error)
             {
-                await DisplayAlert("貼上圖片失敗", error.Message, "確定");
+                await DisplayAlert(LocalText.T("貼上圖片失敗"), error.Message, LocalText.T("確定"));
             }
         };
         foreach (var button in new[] { _paste, _earlier, _later })
@@ -801,7 +801,7 @@ internal sealed class AndroidLyricsPage : ContentPage
                 var time = new Label { FontSize = 12, VerticalTextAlignment = TextAlignment.Center };
                 ThemePalette.Bind(time, Label.TextColorProperty, ThemePalette.SecondaryText);
                 time.SetBinding(Label.TextProperty, nameof(LyricLine.TimeText));
-                var stamp = new Button { Text = "校正到此時", Padding = new Thickness(8, 4), HeightRequest = 38, FontSize = 12 };
+                var stamp = new Button { Text = LocalText.T("校正到此時"), Padding = new Thickness(8, 4), HeightRequest = 38, FontSize = 12 };
                 stamp.IsVisible = !_playbackOnly;
                 ThemePalette.Bind(stamp, VisualElement.BackgroundColorProperty, ThemePalette.ActionSurface);
                 ThemePalette.Bind(stamp, Button.TextColorProperty, ThemePalette.ActionText);
@@ -862,7 +862,7 @@ internal sealed class AndroidLyricsPage : ContentPage
                     Spacing = 7,
                     Children =
                     {
-                        new Label { Text = "整體時間", VerticalTextAlignment = TextAlignment.Center },
+                        new Label { Text = LocalText.T("整體時間"), VerticalTextAlignment = TextAlignment.Center },
                         _earlier,
                         _later,
                         _count
@@ -885,7 +885,7 @@ internal sealed class AndroidLyricsPage : ContentPage
         var trackHeader = new VerticalStackLayout
         {
             Spacing = 2,
-            Children = { new Label { Text = _playbackOnly ? "正在播放" : "目前選取歌曲", FontSize = 13 }, _selectedTitle }
+            Children = { new Label { Text = _playbackOnly ? LocalText.T("正在播放") : LocalText.T("目前選取歌曲"), FontSize = 13 }, _selectedTitle }
         };
         var trackHeaderTitle = (Label)trackHeader.Children[0];
         ThemePalette.Bind(trackHeaderTitle, Label.TextColorProperty, ThemePalette.SecondaryText);
@@ -916,7 +916,7 @@ internal sealed class AndroidLyricsPage : ContentPage
             layout.Add(artworkActions, 0, 1);
             layout.Add(trackHeader, 0, 2);
             layout.Add(playback, 0, 3);
-            var lyricsTitle = new Label { Text = "歌詞", FontSize = 14, FontAttributes = FontAttributes.Bold };
+            var lyricsTitle = new Label { Text = LocalText.T("歌詞"), FontSize = 14, FontAttributes = FontAttributes.Bold };
             ThemePalette.Bind(lyricsTitle, Label.TextColorProperty, ThemePalette.SecondaryText);
             layout.Add(lyricsTitle, 0, 4);
             _playbackLyricsList = lines;
@@ -931,7 +931,7 @@ internal sealed class AndroidLyricsPage : ContentPage
         }
         Content = layout;
         if (tracks.Count == 0)
-            _status.Text = "資料夾中沒有歌曲。";
+            _status.Text = LocalText.T("資料夾中沒有歌曲。");
         _player.Prepared += OnPrepared;
         _player.Error += OnPlayerError;
         _player.Completion += (_, _) => MainThread.BeginInvokeOnMainThread(() =>
@@ -968,13 +968,13 @@ internal sealed class AndroidLyricsPage : ContentPage
     {
         _selected = selected;
         _request = selected is null ? null : _service.GetManualAlignmentRequest(selected);
-        _selectedTitle.Text = _selected?.DisplayTitle ?? "先選擇歌曲";
+        _selectedTitle.Text = _selected?.DisplayTitle ?? LocalText.T("先選擇歌曲");
         _coverImage.Source = null;
         _coverImage.IsVisible = false;
         _coverGlyph.IsVisible = true;
         if (_request is { } artworkRequest)
             _ = LoadArtworkAsync(artworkRequest);
-        _status.Text = _selected?.Status ?? "選擇歌曲後顯示歌詞狀態";
+        _status.Text = _selected is null ? LocalText.T("選擇歌曲後顯示歌詞狀態") : LocalText.Status(_selected.Status);
         _paste.IsEnabled = _request is not null;
         LoadLyrics(_request?.Lyrics ?? "");
         PreparePlayer();
@@ -986,14 +986,14 @@ internal sealed class AndroidLyricsPage : ContentPage
         if (_request is not { } request) return;
         try
         {
-            var file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "選擇歌手或專輯圖片", FileTypes = FilePickerFileType.Images });
+            var file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = LocalText.T("選擇歌手或專輯圖片"), FileTypes = FilePickerFileType.Images });
             if (file is null) return;
             await using var stream = await file.OpenReadAsync();
             await SaveArtworkAsync(request, stream);
         }
         catch (Exception error)
         {
-            await DisplayAlert("載入圖片失敗", error.Message, "確定");
+            await DisplayAlert(LocalText.T("載入圖片失敗"), error.Message, LocalText.T("確定"));
         }
     }
 
@@ -1022,7 +1022,7 @@ internal sealed class AndroidLyricsPage : ContentPage
         catch (Exception error)
         {
             if (ReferenceEquals(_selected, request.Result))
-                _status.Text = $"封面載入失敗：{error.Message}";
+                _status.Text = LocalText.F("封面載入失敗：{0}", error.Message);
         }
     }
 
@@ -1031,7 +1031,7 @@ internal sealed class AndroidLyricsPage : ContentPage
         var request = _request;
         if (request is null)
         {
-            _status.Text = "請先選擇歌曲。";
+            _status.Text = LocalText.T("請先選擇歌曲。");
             return;
         }
         var page = new ManualAlignmentPage(request);
@@ -1044,9 +1044,9 @@ internal sealed class AndroidLyricsPage : ContentPage
         {
             _service.UpdateLyricsDraft(request.Result, lyrics);
             LoadLyrics(lyrics, averagePlainLyrics);
-            _status.Text = SavedPlaylistStore.UnsavedLyricsDraftStatus;
+            _status.Text = LocalText.T(SavedPlaylistStore.UnsavedLyricsDraftStatus);
             if (!await _service.SavePlaylistAsync(request.TreeUri))
-                _status.Text = "歌詞已套用，但歌單未能儲存。";
+                _status.Text = LocalText.T("歌詞已套用，但歌單未能儲存。");
         };
         await Navigation.PushAsync(page);
     }
@@ -1079,7 +1079,7 @@ internal sealed class AndroidLyricsPage : ContentPage
         }
         catch
         {
-            _status.Text = "手機無法播放此音訊格式，請轉成 MP3、FLAC 或 WAV 後再校正。";
+            _status.Text = LocalText.T("手機無法播放此音訊格式，請轉成 MP3、FLAC 或 WAV 後再校正。");
         }
     }
 
@@ -1127,8 +1127,8 @@ internal sealed class AndroidLyricsPage : ContentPage
 
     private void SetPlayButtonState(bool playing)
     {
-        _play.Text = _playbackOnly ? playing ? "||" : "▶" : playing ? "暫停" : "播放";
-        SemanticProperties.SetDescription(_play, playing ? "暫停" : "播放");
+        _play.Text = _playbackOnly ? playing ? "||" : "▶" : playing ? LocalText.T("暫停") : LocalText.T("播放");
+        SemanticProperties.SetDescription(_play, playing ? LocalText.T("暫停") : LocalText.T("播放"));
     }
 
     private void OnPlayerError(object? sender, MediaPlayer.ErrorEventArgs e)
@@ -1136,7 +1136,7 @@ internal sealed class AndroidLyricsPage : ContentPage
         e.Handled = true;
         MainThread.BeginInvokeOnMainThread(() =>
         {
-            _status.Text = "手機無法播放此音訊格式，請轉成 MP3、FLAC 或 WAV 後再校正。";
+            _status.Text = LocalText.T("手機無法播放此音訊格式，請轉成 MP3、FLAC 或 WAV 後再校正。");
             _play.IsEnabled = false;
             if (_playbackOnly) AndroidPlaybackService.Stop(Android.App.Application.Context);
         });
@@ -1228,7 +1228,7 @@ internal sealed class AndroidLyricsPage : ContentPage
     private void UpdateLineCount()
     {
         var timed = _lines.Count(line => line.TimeMilliseconds is not null);
-        _count.Text = $"已有時間 {timed}/{_lines.Count} 行";
+        _count.Text = LocalText.F("已有時間 {0}/{1} 行", timed, _lines.Count);
         _save.IsEnabled = timed == _lines.Count && _lines.Count > 0 && _request is not null;
         _earlier.IsEnabled = _later.IsEnabled = _save.IsEnabled;
     }
@@ -1240,7 +1240,7 @@ internal sealed class AndroidLyricsPage : ContentPage
         UpdateLineCount();
         if (_prepared)
             UpdateCurrentLyric(CurrentPosition);
-        _status.Text = offsetMilliseconds < 0 ? "全曲歌詞已提前 0.5 秒，請儲存 LRC。" : "全曲歌詞已延後 0.5 秒，請儲存 LRC。";
+        _status.Text = offsetMilliseconds < 0 ? LocalText.T("全曲歌詞已提前 0.5 秒，請儲存 LRC。") : LocalText.T("全曲歌詞已延後 0.5 秒，請儲存 LRC。");
     }
 
     private async void OnSaveClicked(object? sender, EventArgs e)
@@ -1258,11 +1258,11 @@ internal sealed class AndroidLyricsPage : ContentPage
             var result = _request.Result;
             _request = _service.GetManualAlignmentRequest(result);
             result.Status = "已儲存 LRC，可繼續校正";
-            _status.Text = result.Status;
+            _status.Text = LocalText.Status(result.Status);
         }
         catch (Exception ex)
         {
-            _status.Text = $"儲存失敗：{ex.Message}";
+            _status.Text = LocalText.F("儲存失敗：{0}", ex.Message);
             _save.IsEnabled = true;
         }
     }
@@ -1270,7 +1270,7 @@ internal sealed class AndroidLyricsPage : ContentPage
     private void UpdateCurrentLyric(int milliseconds)
     {
         var line = _lines.Where(item => item.TimeMilliseconds <= milliseconds).MaxBy(item => item.TimeMilliseconds);
-        _currentLyric.Text = line?.Text ?? "播放時會顯示目前歌詞";
+        _currentLyric.Text = line?.Text ?? LocalText.T("播放時會顯示目前歌詞");
     }
 
     private void UpdatePosition()
@@ -1316,17 +1316,17 @@ internal sealed class AndroidLyricsPage : ContentPage
         try
         {
             var stream = Android.App.Application.Context.ContentResolver?.OpenInputStream(uri)
-                ?? throw new IOException("無法讀取 APE 音訊。");
+                ?? throw new IOException(LocalText.T("無法讀取 APE 音訊。"));
             var player = _apePlayback ??= CreateApePlayback();
             player.Load(stream);
             _usesApePlayback = true;
             _prepared = true;
             _play.IsEnabled = true;
-            _status.Text = "已載入 APE，按播放後即可校正歌詞。";
+            _status.Text = LocalText.T("已載入 APE，按播放後即可校正歌詞。");
         }
         catch (Exception ex)
         {
-            _status.Text = $"無法播放 APE：{ex.Message}";
+            _status.Text = LocalText.F("無法播放 APE：{0}", ex.Message);
         }
     }
 
@@ -1349,7 +1349,7 @@ internal sealed class AndroidLyricsPage : ContentPage
         {
             _prepared = false;
             _play.IsEnabled = false;
-            _status.Text = "APE 解碼失敗。";
+            _status.Text = LocalText.T("APE 解碼失敗。");
             if (_playbackOnly) AndroidPlaybackService.Stop(Android.App.Application.Context);
         });
         return player;
@@ -1394,7 +1394,7 @@ internal sealed class AndroidLyricsPage : ContentPage
     {
         public string Text { get; } = text;
         public int? TimeMilliseconds { get; private set; } = timeMilliseconds;
-        public string TimeText { get; private set; } = timeMilliseconds is { } time ? FormatLrcTime(time) : "等待歌曲長度";
+        public string TimeText { get; private set; } = timeMilliseconds is { } time ? FormatLrcTime(time) : LocalText.T("等待歌曲長度");
         public bool IsCurrent { get; private set; }
         public double PlaybackOpacity { get; private set; } = 1;
         public FontAttributes PlaybackFontAttributes => IsCurrent ? FontAttributes.Bold : FontAttributes.None;
@@ -1426,7 +1426,7 @@ internal sealed class AndroidLyricsPage : ContentPage
         public void SetEstimatedTime(int milliseconds)
         {
             TimeMilliseconds = milliseconds;
-            TimeText = estimated ? $"暫定 {FormatLrcTime(milliseconds)}" : FormatLrcTime(milliseconds);
+            TimeText = estimated ? LocalText.F("暫定 {0}", FormatLrcTime(milliseconds)) : FormatLrcTime(milliseconds);
             OnPropertyChanged(nameof(TimeText));
         }
 

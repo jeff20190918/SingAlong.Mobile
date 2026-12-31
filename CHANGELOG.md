@@ -2,6 +2,12 @@
 
 繁體中文：[`CHANGELOG.zh-TW.md`](CHANGELOG.zh-TW.md) · English
 
+## 0.2.61 - 2026-12-31
+
+- Added interface language selection and translated the Windows and Android controls.
+- Added embedded artwork thumbnails to song lists, adjusted Android action buttons, and updated the player and cover workflows.
+- This release provides a Windows x64 portable package. Android APK publishing is deferred until the previous signing key is available.
+
 ## 0.2.60 - 2026-12-31
 
 - Made the Version and updates section visible at the top of Settings.

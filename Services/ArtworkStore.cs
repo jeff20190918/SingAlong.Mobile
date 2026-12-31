@@ -70,7 +70,7 @@ internal static class ArtworkStore
         try
         {
             using (var source = Android.App.Application.Context.ContentResolver?.OpenInputStream(request.AudioUri)
-                ?? throw new IOException("無法讀取原音樂檔。"))
+                ?? throw new IOException(LocalText.T("無法讀取原音樂檔。")))
             await using (var destination = File.Create(temporaryPath))
                 await source.CopyToAsync(destination);
 
@@ -135,7 +135,7 @@ internal static class ArtworkStore
     private static void EnsureSupportedAudio(string audioPath)
     {
         if (!IsSupportedAudio(audioPath))
-            throw new NotSupportedException("封面內嵌目前支援 MP3 與 FLAC 音樂檔。");
+            throw new NotSupportedException(LocalText.T("封面內嵌目前支援 MP3 與 FLAC 音樂檔。"));
     }
 
     public static async Task<byte[]> ImportCoreAsync(Stream source)
@@ -146,20 +146,20 @@ internal static class ArtworkStore
         while ((read = await source.ReadAsync(buffer)) > 0)
         {
             if (input.Length + read > MaxSourceBytes)
-                throw new InvalidDataException("圖片檔案太大，請選擇 20 MB 以下的圖片。");
+                throw new InvalidDataException(LocalText.T("圖片檔案太大，請選擇 20 MB 以下的圖片。"));
             await input.WriteAsync(buffer.AsMemory(0, read));
         }
 
         input.Position = 0;
-        using var codec = SKCodec.Create(input) ?? throw new InvalidDataException("無法讀取這個圖片格式。");
+        using var codec = SKCodec.Create(input) ?? throw new InvalidDataException(LocalText.T("無法讀取這個圖片格式。"));
         var sourceInfo = codec.Info;
         if (sourceInfo.Width < 1 || sourceInfo.Height < 1)
-            throw new InvalidDataException("圖片尺寸無效。");
+            throw new InvalidDataException(LocalText.T("圖片尺寸無效。"));
 
         var scale = Math.Min(1f, (float)ImageSize / Math.Max(sourceInfo.Width, sourceInfo.Height));
         var scaledSize = codec.GetScaledDimensions(scale);
         using var decoded = SKBitmap.Decode(codec, new SKImageInfo(scaledSize.Width, scaledSize.Height))
-            ?? throw new InvalidDataException("無法解碼這張圖片。");
+            ?? throw new InvalidDataException(LocalText.T("無法解碼這張圖片。"));
         using var decodedImage = SKImage.FromBitmap(decoded);
         using var resized = new SKBitmap(new SKImageInfo(ImageSize, ImageSize, SKColorType.Rgba8888, SKAlphaType.Premul));
         using (var canvas = new SKCanvas(resized))
@@ -176,14 +176,14 @@ internal static class ArtworkStore
         for (var quality = 85; quality >= 45; quality -= 10)
         {
             using var encoded = image.Encode(SKEncodedImageFormat.Jpeg, quality)
-                ?? throw new InvalidDataException("圖片轉換失敗。");
+                ?? throw new InvalidDataException(LocalText.T("圖片轉換失敗。"));
             if (encoded.Size > MaxOutputBytes) continue;
             using var output = new MemoryStream();
             encoded.SaveTo(output);
             return output.ToArray();
         }
 
-        throw new InvalidDataException("圖片轉換失敗。");
+        throw new InvalidDataException(LocalText.T("圖片轉換失敗。"));
     }
 
     public static Task ImportFromClipboardAsync(Func<Stream, Task> import) =>
@@ -217,7 +217,7 @@ internal static class ArtworkStore
                 if (imageUri.Scheme == "content")
                 {
                     using var imageStream = context.ContentResolver?.OpenInputStream(imageUri)
-                        ?? throw new IOException("無法讀取剪貼簿中的圖片。");
+                        ?? throw new IOException(LocalText.T("無法讀取剪貼簿中的圖片。"));
                     await import(imageStream);
                     return;
                 }
@@ -271,7 +271,7 @@ internal static class ArtworkStore
             return;
         }
         if (sourceError is not null)
-            throw new InvalidDataException("無法讀取剪貼簿中的圖片網址。", sourceError);
+            throw new InvalidDataException(LocalText.T("無法讀取剪貼簿中的圖片網址。"), sourceError);
 #else
         var text = await Clipboard.Default.GetTextAsync();
 #endif
@@ -291,9 +291,9 @@ internal static class ArtworkStore
             return;
         }
         if (uriError is not null)
-            throw new InvalidDataException("手機無法讀取複製的圖片；請在搜尋頁長按圖片，選「複製圖片連結」，再回來貼上。", uriError);
+            throw new InvalidDataException(LocalText.T("手機無法讀取複製的圖片；請在搜尋頁長按圖片，選「複製圖片連結」，再回來貼上。"), uriError);
 #endif
-        throw new InvalidDataException("剪貼簿沒有圖片或圖片網址；在網頁複製圖片，或複製圖片連結後再試一次。");
+        throw new InvalidDataException(LocalText.T("剪貼簿沒有圖片或圖片網址；在網頁複製圖片，或複製圖片連結後再試一次。"));
     }
 
     private static async Task ImportFromUrlAsync(Uri uri, Func<Stream, Task> import)
@@ -302,7 +302,7 @@ internal static class ArtworkStore
         using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead);
         response.EnsureSuccessStatusCode();
         if (response.Content.Headers.ContentLength > MaxSourceBytes)
-            throw new InvalidDataException("圖片檔案太大，請選擇 20 MB 以下的圖片。");
+            throw new InvalidDataException(LocalText.T("圖片檔案太大，請選擇 20 MB 以下的圖片。"));
         await using var imageStream = await response.Content.ReadAsStreamAsync();
         await import(imageStream);
     }

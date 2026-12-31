@@ -31,8 +31,8 @@ public sealed class AndroidPlaybackService : Service
             ? new Notification.Builder(this, ChannelId)
             : new Notification.Builder(this);
         var notification = builder
-            .SetContentTitle("音樂與歌詞")
-            .SetContentText("背景播放中")
+            .SetContentTitle(Services.LocalText.T("音樂與歌詞"))
+            .SetContentText(Services.LocalText.T("背景播放中"))
             .SetSmallIcon(Android.Resource.Drawable.IcMediaPlay)
             .SetOngoing(true)
             .Build();
@@ -55,7 +55,7 @@ public sealed class AndroidPlaybackService : Service
         if (!OperatingSystem.IsAndroidVersionAtLeast(26))
             return;
         var manager = (NotificationManager?)GetSystemService(NotificationService);
-        manager?.CreateNotificationChannel(new NotificationChannel(ChannelId, "音樂播放", NotificationImportance.Low));
+        manager?.CreateNotificationChannel(new NotificationChannel(ChannelId, Services.LocalText.T("音樂播放"), NotificationImportance.Low));
     }
 
     public override void OnDestroy()

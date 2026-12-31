@@ -28,13 +28,13 @@ internal sealed class WindowsMusicFolderService
         string folder, CancellationToken cancellationToken)
     {
         if (!_manualRequests.TryGetValue(result, out var request))
-            throw new InvalidOperationException("找不到這首歌曲的檔案資訊。");
+            throw new InvalidOperationException(LocalText.T("找不到這首歌曲的檔案資訊。"));
 
         title = title.Trim();
         artist = artist.Trim();
         album = album.Trim();
         if (title.Length == 0)
-            throw new ArgumentException("歌名不可空白。", nameof(title));
+            throw new ArgumentException(LocalText.T("歌名不可空白。"), nameof(title));
 
         await Task.Run(() =>
         {
@@ -121,6 +121,7 @@ internal sealed class WindowsMusicFolderService
             var relativeFolder = Path.GetRelativePath(folder, Path.GetDirectoryName(path) ?? folder);
             var result = new TrackResult
             {
+                AudioPath = path,
                 Title = metadata.Title,
                 Artist = metadata.Artist,
                 Album = metadata.Album,
@@ -205,6 +206,7 @@ internal sealed class WindowsMusicFolderService
             }
             var result = new TrackResult
             {
+                AudioPath = saved.AudioReference,
                 Title = saved.Title,
                 Artist = saved.Artist,
                 Album = saved.Album,

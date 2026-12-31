@@ -49,7 +49,7 @@ public partial class MainPage : ContentPage
         _androidMusicFolderService = new AndroidMusicFolderService();
         EditMetadataButton.IsVisible = false;
         CoverArtworkButton.IsVisible = false;
-        StatusLabel = new Label { Text = "正在準備歌單…", FontSize = 13, TextColor = Color.FromArgb("#344054") };
+        StatusLabel = new Label { Text = LocalText.T("正在準備歌單…"), FontSize = 13, TextColor = Color.FromArgb("#344054") };
         StatusLabel.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#344054"), Color.FromArgb("#EAF0EC"));
         WorkProgress = new ProgressBar { ProgressColor = Color.FromArgb("#D8A842"), IsVisible = false };
         ThemePalette.Bind(WorkProgress, ProgressBar.ProgressColorProperty, ThemePalette.Gold);
@@ -98,10 +98,10 @@ public partial class MainPage : ContentPage
                 Content = availability
             };
             ThemePalette.Bind(availabilityBadge, VisualElement.BackgroundColorProperty, ThemePalette.ActionSurface);
-            var cover = new TrackCoverImage(track => _windowsMusicFolderService?.GetManualAlignmentRequest(track) is { } request
-                ? ArtworkStore.GetThumbnailAsync(track, request.AudioPath) : Task.FromResult<ImageSource?>(null))
+            var cover = new TrackCoverImage(track => string.IsNullOrWhiteSpace(track.AudioPath)
+                ? Task.FromResult<ImageSource?>(null) : ArtworkStore.GetThumbnailAsync(track, track.AudioPath))
                 { WidthRequest = 32, HeightRequest = 32, Aspect = Aspect.AspectFit, VerticalOptions = LayoutOptions.Center };
-            var row = new Grid { ColumnDefinitions = new ColumnDefinitionCollection { new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto) }, ColumnSpacing = 8, Padding = new Thickness(8, 2), HeightRequest = 42 };
+            var row = new Grid { ColumnDefinitions = new ColumnDefinitionCollection { new(new GridLength(32)), new(GridLength.Star), new(GridLength.Auto) }, ColumnSpacing = 8, Padding = new Thickness(8, 2), HeightRequest = 42 };
             row.Add(cover);
             row.Add(title, 1);
             row.Add(availabilityBadge, 2);
@@ -130,7 +130,7 @@ public partial class MainPage : ContentPage
             time.SetBinding(Label.TextProperty, nameof(ManualAlignmentPage.LyricLine.TimeText));
             var stamp = new Button
             {
-                Text = "校正到此時", Padding = new Thickness(8, 3), HeightRequest = 36,
+                Text = LocalText.T("校正到此時"), Padding = new Thickness(8, 3), HeightRequest = 36,
                 WidthRequest = 108, FontSize = 12, CornerRadius = 5
             };
             ThemePalette.Bind(stamp, VisualElement.BackgroundColorProperty, ThemePalette.ActionSurface);
@@ -184,7 +184,7 @@ public partial class MainPage : ContentPage
         if (Preferences.Default.ContainsKey(LastFolderPreferenceKey))
             OnLoadLastFolderClicked(this, EventArgs.Empty);
         else
-            StatusLabel.Text = "請選擇音樂資料夾；歌單會在下次開啟時自動載入。";
+            StatusLabel.Text = LocalText.T("請選擇音樂資料夾；歌單會在下次開啟時自動載入。");
     }
 
     private async void OnSettingsClicked(object? sender, EventArgs e) =>
@@ -210,7 +210,8 @@ public partial class MainPage : ContentPage
                     var playlistSaved = await service.UpdateMetadataAsync(track, title, artist, album, year, trackNumber,
                         Preferences.Default.Get(LastFolderPreferenceKey, string.Empty), CancellationToken.None);
                     PlayerTrackLabel.Text = SelectedTrackLabel.Text = track.DisplayTitle;
-                    SearchStatusLabel.Text = track.Status = playlistSaved ? "歌曲資料已儲存" : "音樂檔已更新，但歌單未能儲存";
+                    track.Status = playlistSaved ? "歌曲資料已儲存" : "音樂檔已更新，但歌單未能儲存";
+                    SearchStatusLabel.Text = LocalText.Status(track.Status);
                 }
                 finally
                 {
@@ -239,7 +240,7 @@ public partial class MainPage : ContentPage
         }
         catch (Exception error)
         {
-            SearchStatusLabel.Text = $"無法開啟封面處理：{error.Message}";
+            SearchStatusLabel.Text = LocalText.F("無法開啟封面處理：{0}", error.Message);
         }
         finally
         {
@@ -258,7 +259,7 @@ public partial class MainPage : ContentPage
             var folder = await AndroidFolderPicker.PickAsync();
             if (folder is null)
             {
-                StatusLabel.Text = "已取消選擇資料夾";
+                StatusLabel.Text = LocalText.T("已取消選擇資料夾");
                 return;
             }
             Preferences.Default.Set(LastFolderPreferenceKey, folder.ToString());
@@ -267,7 +268,7 @@ public partial class MainPage : ContentPage
             var folder = await WindowsFolderPicker.PickAsync();
             if (folder is null)
             {
-                StatusLabel.Text = "已取消選擇資料夾";
+                StatusLabel.Text = LocalText.T("已取消選擇資料夾");
                 return;
             }
             Preferences.Default.Set(LastFolderPreferenceKey, folder);
@@ -276,7 +277,7 @@ public partial class MainPage : ContentPage
         }
         catch (Exception ex)
         {
-            StatusLabel.Text = $"處理失敗：{ex.Message}";
+            StatusLabel.Text = LocalText.F("處理失敗：{0}", ex.Message);
         }
     }
 
@@ -285,7 +286,7 @@ public partial class MainPage : ContentPage
         var lastFolder = Preferences.Default.Get(LastFolderPreferenceKey, string.Empty);
         if (string.IsNullOrWhiteSpace(lastFolder))
         {
-            StatusLabel.Text = "沒有記錄的資料夾，請選擇資料夾。";
+            StatusLabel.Text = LocalText.T("沒有記錄的資料夾，請選擇資料夾。");
             return;
         }
 #if ANDROID
@@ -296,12 +297,12 @@ public partial class MainPage : ContentPage
         }
         catch
         {
-            StatusLabel.Text = "上次資料夾記錄無效，請重新選擇。";
+            StatusLabel.Text = LocalText.T("上次資料夾記錄無效，請重新選擇。");
             return;
         }
         if (folder is null)
         {
-            StatusLabel.Text = "上次資料夾記錄無效，請重新選擇。";
+            StatusLabel.Text = LocalText.T("上次資料夾記錄無效，請重新選擇。");
             return;
         }
         await LoadFolderAsync(() => LoadAndroidFolderAsync(folder, restoreSavedPlaylist: true));
@@ -315,7 +316,7 @@ public partial class MainPage : ContentPage
         var lastFolder = Preferences.Default.Get(LastFolderPreferenceKey, string.Empty);
         if (string.IsNullOrWhiteSpace(lastFolder))
         {
-            StatusLabel.Text = "請先選擇音樂資料夾。";
+            StatusLabel.Text = LocalText.T("請先選擇音樂資料夾。");
             return;
         }
 #if ANDROID
@@ -326,24 +327,24 @@ public partial class MainPage : ContentPage
         }
         catch
         {
-            StatusLabel.Text = "上次資料夾記錄無效，請重新選擇。";
+            StatusLabel.Text = LocalText.T("上次資料夾記錄無效，請重新選擇。");
             return;
         }
         if (folder is null)
         {
-            StatusLabel.Text = "上次資料夾記錄無效，請重新選擇。";
+            StatusLabel.Text = LocalText.T("上次資料夾記錄無效，請重新選擇。");
             return;
         }
         if (!AndroidFolderPicker.HasPersistedAccess(folder))
         {
-            StatusLabel.Text = "Android 已沒有此資料夾的持續授權，請按「選擇資料夾」重新選一次。";
+            StatusLabel.Text = LocalText.T("Android 已沒有此資料夾的持續授權，請按「選擇資料夾」重新選一次。");
             return;
         }
         await LoadFolderAsync(() => LoadAndroidFolderAsync(folder));
 #elif WINDOWS
         if (!Directory.Exists(lastFolder))
         {
-            StatusLabel.Text = "上次資料夾已不存在，請重新選擇。";
+            StatusLabel.Text = LocalText.T("上次資料夾已不存在，請重新選擇。");
             RescanFolderButton.IsEnabled = false;
             return;
         }
@@ -367,7 +368,7 @@ public partial class MainPage : ContentPage
         Results.Clear();
         WorkProgress.Progress = 0;
         WorkProgress.IsVisible = true;
-        StatusLabel.Text = "載入歌單或掃描音樂資料夾…";
+        StatusLabel.Text = LocalText.T("載入歌單或掃描音樂資料夾…");
         try
         {
             await load();
@@ -375,7 +376,7 @@ public partial class MainPage : ContentPage
         }
         catch (Exception ex)
         {
-            StatusLabel.Text = $"載入失敗：{ex.Message}";
+            StatusLabel.Text = LocalText.F("載入失敗：{0}", ex.Message);
         }
         finally
         {
@@ -396,19 +397,19 @@ public partial class MainPage : ContentPage
                 await _androidMusicFolderService.RestorePlaylistAsync(folder, playlist, CreateProgress(), CancellationToken.None);
             _androidWorkspaceSelection.Select(null);
             if (Results.Count > 0)
-                StatusLabel.Text = $"已載入上次歌單，共 {Results.Count} 首；未重新掃描音樂資料夾。";
+                StatusLabel.Text = LocalText.F("已載入上次歌單，共 {0} 首；未重新掃描音樂資料夾。", Results.Count);
             else
-                StatusLabel.Text = "找不到上次儲存的歌單，按「重新掃描」建立清單。";
+                StatusLabel.Text = LocalText.T("找不到上次儲存的歌單，按「重新掃描」建立清單。");
             if (!AndroidFolderPicker.HasPersistedAccess(folder))
-                StatusLabel.Text += " 資料夾授權已失效，重新選擇資料夾後才能播放或更新。";
+                StatusLabel.Text += LocalText.T(" 資料夾授權已失效，重新選擇資料夾後才能播放或更新。");
             return;
         }
 
         await _androidMusicFolderService.ProcessAsync(folder, CreateProgress(), CancellationToken.None);
         var playlistSaved = await _androidMusicFolderService.SavePlaylistAsync(folder);
-        StatusLabel.Text = Results.Count == 0 ? "找不到支援的音樂檔。" : $"已載入 {Results.Count} 首歌曲。";
+        StatusLabel.Text = Results.Count == 0 ? LocalText.T("找不到支援的音樂檔。") : LocalText.F("已載入 {0} 首歌曲。", Results.Count);
         if (!playlistSaved)
-            StatusLabel.Text += " 歌單未能儲存。";
+            StatusLabel.Text += LocalText.T(" 歌單未能儲存。");
         _androidWorkspaceSelection.Select(Results.FirstOrDefault());
     }
 
@@ -434,7 +435,7 @@ public partial class MainPage : ContentPage
         }
         catch (Exception error)
         {
-            StatusLabel.Text = $"無法開啟封面處理：{error.Message}";
+            StatusLabel.Text = LocalText.F("無法開啟封面處理：{0}", error.Message);
         }
     }
 #elif WINDOWS
@@ -448,20 +449,20 @@ public partial class MainPage : ContentPage
                 await _windowsMusicFolderService.RestorePlaylistAsync(playlist, CreateProgress(), CancellationToken.None);
             TrackListView.SelectedItem = null;
             StatusLabel.Text = Results.Count > 0
-                ? $"已載入上次歌單，共 {Results.Count} 首；未重新掃描音樂資料夾。"
-                : "找不到上次儲存的歌單，按「重新掃描」建立清單。";
+                ? LocalText.F("已載入上次歌單，共 {0} 首；未重新掃描音樂資料夾。", Results.Count)
+                : LocalText.T("找不到上次儲存的歌單，按「重新掃描」建立清單。");
             if (!Directory.Exists(folder))
-                StatusLabel.Text += " 原音樂資料夾目前無法存取；歌單仍可查看。";
+                StatusLabel.Text += LocalText.T(" 原音樂資料夾目前無法存取；歌單仍可查看。");
             return;
         }
 
         await _windowsMusicFolderService.ProcessAsync(folder, CreateProgress(), CancellationToken.None);
         var playlistSaved = await _windowsMusicFolderService.SavePlaylistAsync(folder);
         StatusLabel.Text = Results.Count == 0
-            ? "找不到支援的音樂檔。"
-            : $"已載入 {Results.Count} 首歌曲，點選清單即可播放並查看歌詞。";
+            ? LocalText.T("找不到支援的音樂檔。")
+            : LocalText.F("已載入 {0} 首歌曲，點選清單即可播放並查看歌詞。", Results.Count);
         if (!playlistSaved)
-            StatusLabel.Text += " 歌單未能儲存。";
+            StatusLabel.Text += LocalText.T(" 歌單未能儲存。");
         if (Results.Count > 0)
             TrackListView.SelectedItem = Results[0];
     }
@@ -537,9 +538,9 @@ public partial class MainPage : ContentPage
     private void SetWindowsLyricsFilter(WindowsLyricsFilter filter)
     {
         _windowsLyricsFilter = filter;
-        AllTracksFilterButton.Text = filter == WindowsLyricsFilter.All ? "✓ 全部" : "全部";
-        TracksWithLrcFilterButton.Text = filter == WindowsLyricsFilter.HasLrc ? "✓ 有 LRC" : "有 LRC";
-        TracksWithoutLrcFilterButton.Text = filter == WindowsLyricsFilter.NoLrc ? "✓ 無 LRC" : "無 LRC";
+        AllTracksFilterButton.Text = filter == WindowsLyricsFilter.All ? LocalText.T("✓ 全部") : LocalText.T("全部");
+        TracksWithLrcFilterButton.Text = filter == WindowsLyricsFilter.HasLrc ? LocalText.T("✓ 有 LRC") : LocalText.T("有 LRC");
+        TracksWithoutLrcFilterButton.Text = filter == WindowsLyricsFilter.NoLrc ? LocalText.T("✓ 無 LRC") : LocalText.T("無 LRC");
         UpdateWindowsLyricsFilterAppearance();
         RefreshWindowsTrackFilter();
     }
@@ -578,10 +579,10 @@ public partial class MainPage : ContentPage
         if (_selectedTrack is null)
         {
             _lyricLines.Clear();
-            PlayerTrackLabel.Text = "選擇歌曲後播放";
-            SelectedTrackLabel.Text = "選擇歌曲後顯示歌詞";
-            CurrentLyricLabel.Text = "目前歌詞會顯示在這裡";
-            SearchStatusLabel.Text = "選擇歌曲後可查看或校正歌詞";
+            PlayerTrackLabel.Text = LocalText.T("選擇歌曲後播放");
+            SelectedTrackLabel.Text = LocalText.T("選擇歌曲後顯示歌詞");
+            CurrentLyricLabel.Text = LocalText.T("目前歌詞會顯示在這裡");
+            SearchStatusLabel.Text = LocalText.T("選擇歌曲後可查看或校正歌詞");
             PlayButton.IsEnabled = false;
             AlignmentPlayButton.IsEnabled = false;
             PasteLyricsButton.IsEnabled = false;
@@ -607,7 +608,7 @@ public partial class MainPage : ContentPage
         track.Album = request.Album;
         EditMetadataButton.IsEnabled = true;
         CoverArtworkButton.IsEnabled = true;
-        SearchStatusLabel.Text = track.Status;
+                    SearchStatusLabel.Text = LocalText.Status(track.Status);
         PasteLyricsButton.IsEnabled = true;
         _prepared = false;
         PlayButton.IsEnabled = false;
@@ -629,16 +630,16 @@ public partial class MainPage : ContentPage
                 PlayButton.IsEnabled = true;
                 AlignmentPlayButton.IsEnabled = true;
                 UpdateInlinePlayButtonText();
-                PositionLabel.Text = "已載入 APE，按播放開始";
+                PositionLabel.Text = LocalText.T("已載入 APE，按播放開始");
                 return;
             }
             var file = await StorageFile.GetFileFromPathAsync(path);
             _player.Source = MediaSource.CreateFromStorageFile(file);
-            PositionLabel.Text = "正在準備歌曲…";
+            PositionLabel.Text = LocalText.T("正在準備歌曲…");
         }
         catch (Exception ex)
         {
-            SearchStatusLabel.Text = $"無法開啟音訊：{ex.Message}";
+            SearchStatusLabel.Text = LocalText.F("無法開啟音訊：{0}", ex.Message);
         }
     }
 
@@ -661,7 +662,7 @@ public partial class MainPage : ContentPage
 
     private void OnMediaFailed(MediaPlayer sender, MediaPlayerFailedEventArgs args) => MainThread.BeginInvokeOnMainThread(() =>
     {
-        SearchStatusLabel.Text = $"無法播放此音訊格式：{args.ErrorMessage}";
+        SearchStatusLabel.Text = LocalText.F("無法播放此音訊格式：{0}", args.ErrorMessage);
         PlayButton.IsEnabled = false;
         AlignmentPlayButton.IsEnabled = false;
     });
@@ -754,7 +755,7 @@ public partial class MainPage : ContentPage
         var isPlaying = _prepared && (_usesApePlayback
             ? _apePlayback?.IsPlaying == true
             : _player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing);
-        AlignmentPlayButton.Text = isPlaying ? "暫停" : "播放";
+        AlignmentPlayButton.Text = isPlaying ? LocalText.T("暫停") : LocalText.T("播放");
     }
 
     private void OnSeekStarted(object? sender, EventArgs e) => _seeking = true;
@@ -856,7 +857,7 @@ public partial class MainPage : ContentPage
             _prepared = false;
             PlayButton.IsEnabled = false;
             AlignmentPlayButton.IsEnabled = false;
-            SearchStatusLabel.Text = "APE 解碼失敗。";
+            SearchStatusLabel.Text = LocalText.T("APE 解碼失敗。");
         });
         return player;
     }
@@ -889,7 +890,7 @@ public partial class MainPage : ContentPage
         var pending = Results.Where(track => !track.HasLyrics).ToArray();
         if (pending.Length == 0)
         {
-            StatusLabel.Text = "清單中的歌曲都已有歌詞。";
+            StatusLabel.Text = LocalText.T("清單中的歌曲都已有歌詞。");
             return;
         }
 
@@ -903,14 +904,14 @@ public partial class MainPage : ContentPage
         for (var index = 0; index < pending.Length; index++)
         {
             var track = pending[index];
-            StatusLabel.Text = $"搜尋歌詞：{index + 1}/{pending.Length}　{track.Title}";
+            StatusLabel.Text = LocalText.F("搜尋歌詞：{0}/{1}　{2}", index + 1, pending.Length, track.Title);
             try
             {
                 var request = await _windowsMusicFolderService.SearchLyricsAsync(track, CancellationToken.None);
                 if (track.HasLyrics) found++;
                 if (ReferenceEquals(track, _selectedTrack))
                 {
-                    SearchStatusLabel.Text = track.Status;
+                    SearchStatusLabel.Text = LocalText.Status(track.Status);
                     if (_lyricLines.Count == 0 && !string.IsNullOrWhiteSpace(request?.Lyrics))
                         LoadRequestLyrics(request.Lyrics, request.DurationSeconds);
                 }
@@ -920,15 +921,15 @@ public partial class MainPage : ContentPage
                 failed++;
                 track.Status = $"搜尋失敗：{ex.Message}";
                 if (ReferenceEquals(track, _selectedTrack))
-                    SearchStatusLabel.Text = track.Status;
+                    SearchStatusLabel.Text = LocalText.Status(track.Status);
             }
             WorkProgress.Progress = (double)(index + 1) / pending.Length;
         }
 
-        StatusLabel.Text = $"搜尋完成：找到 {found} 首，未找到 {pending.Length - found - failed} 首，失敗 {failed} 首。";
+        StatusLabel.Text = LocalText.F("搜尋完成：找到 {0} 首，未找到 {1} 首，失敗 {2} 首。", found, pending.Length - found - failed, failed);
         var lastFolder = Preferences.Default.Get(LastFolderPreferenceKey, string.Empty);
         if (!await _windowsMusicFolderService.SavePlaylistAsync(lastFolder))
-            StatusLabel.Text += " 歌單未能儲存。";
+            StatusLabel.Text += LocalText.T(" 歌單未能儲存。");
         ChooseFolderButton.IsEnabled = true;
         RescanFolderButton.IsEnabled = Preferences.Default.ContainsKey(LastFolderPreferenceKey);
         SearchFolderLyricsButton.IsEnabled = Results.Any(track => !track.HasLyrics);
@@ -974,7 +975,7 @@ public partial class MainPage : ContentPage
         var service = _windowsMusicFolderService;
         if (selectedTrack is null || service is null || service.GetManualAlignmentRequest(selectedTrack) is not { } request)
         {
-            SearchStatusLabel.Text = "請先選擇歌曲。";
+            SearchStatusLabel.Text = LocalText.T("請先選擇歌曲。");
             return;
         }
         if (_player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing)
@@ -994,11 +995,11 @@ public partial class MainPage : ContentPage
             LoadRequestLyrics(lyrics, request.DurationSeconds, averagePlainLyrics);
             selectedTrack.HasLyrics = true;
             selectedTrack.Status = "已載入歌詞，尚未儲存 LRC";
-            SearchStatusLabel.Text = selectedTrack.Status;
+            SearchStatusLabel.Text = LocalText.Status(selectedTrack.Status);
             SearchFolderLyricsButton.IsEnabled = Results.Any(track => !track.HasLyrics);
             var lastFolder = Preferences.Default.Get(LastFolderPreferenceKey, string.Empty);
             if (!await service.SavePlaylistAsync(lastFolder))
-                SearchStatusLabel.Text = "歌詞已套用，但歌單未能儲存。";
+                SearchStatusLabel.Text = LocalText.T("歌詞已套用，但歌單未能儲存。");
         };
         await Navigation.PushAsync(page);
 #else
@@ -1032,8 +1033,8 @@ public partial class MainPage : ContentPage
         UpdateAlignmentCount();
 #if WINDOWS
         SearchStatusLabel.Text = offsetMilliseconds < 0
-            ? "全曲歌詞已提前 0.5 秒，請儲存 LRC。"
-            : "全曲歌詞已延後 0.5 秒，請儲存 LRC。";
+            ? LocalText.T("全曲歌詞已提前 0.5 秒，請儲存 LRC。")
+            : LocalText.T("全曲歌詞已延後 0.5 秒，請儲存 LRC。");
 #endif
     }
 
@@ -1055,13 +1056,13 @@ public partial class MainPage : ContentPage
             _selectedTrack.Status = "已儲存 LRC，可繼續校正";
             var lastFolder = Preferences.Default.Get(LastFolderPreferenceKey, string.Empty);
             await _windowsMusicFolderService.SavePlaylistAsync(lastFolder);
-            SearchStatusLabel.Text = _selectedTrack.Status;
+            SearchStatusLabel.Text = LocalText.Status(_selectedTrack.Status);
             UpdateAlignmentCount();
             return true;
         }
         catch (Exception ex)
         {
-            SearchStatusLabel.Text = $"儲存失敗：{ex.Message}";
+            SearchStatusLabel.Text = LocalText.F("儲存失敗：{0}", ex.Message);
             SaveLrcButton.IsEnabled = true;
             return false;
         }
@@ -1073,7 +1074,7 @@ public partial class MainPage : ContentPage
     private void UpdateAlignmentCount()
     {
         var timed = _lyricLines.Count(line => line.HasTime);
-        AlignmentCountLabel.Text = $"已有時間 {timed}/{_lyricLines.Count} 行";
+        AlignmentCountLabel.Text = LocalText.F("已有時間 {0}/{1} 行", timed, _lyricLines.Count);
         SaveLrcButton.IsEnabled = _lyricLines.Count > 0 && timed == _lyricLines.Count;
         EarlierLrcButton.IsEnabled = LaterLrcButton.IsEnabled = SaveLrcButton.IsEnabled;
     }
@@ -1089,7 +1090,7 @@ public partial class MainPage : ContentPage
         {
             if (!Results.Contains(update.Result))
                 Results.Add(update.Result);
-            StatusLabel.Text = $"載入歌曲：{update.Completed}/{update.Total}";
+            StatusLabel.Text = LocalText.F("載入歌曲：{0}/{1}", update.Completed, update.Total);
             WorkProgress.Progress = update.Total == 0 ? 0 : (double)update.Completed / update.Total;
         });
 }
