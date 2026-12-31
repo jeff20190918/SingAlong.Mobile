@@ -13,6 +13,11 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '9.0.x'
+      - name: Select .NET 9 SDK
+        shell: pwsh
+        run: |
+          '{"sdk":{"version":"9.0.100","rollForward":"latestFeature"}}' | Set-Content -Encoding utf8 global.json
+          dotnet --version
       - name: Install MAUI Windows workload
         run: dotnet workload install maui-windows
       - name: Publish Windows
