@@ -157,32 +157,41 @@ internal sealed class SettingsPage : ContentPage
 
         var versionHeading = new Label { Text = "版本與更新", FontSize = 16, FontAttributes = FontAttributes.Bold };
         var versionLabel = new Label { Text = $"目前版本：{AppVersion.Current}", FontSize = 14 };
-        var versionDescription = new Label { Text = "從 GitHub 檢查最新版本；程式不會自動下載或取代檔案。", FontSize = 14 };
+        var versionDescription = new Label { Text = "從 GitHub 檢查最新版本；確認後開啟下載頁，程式不會自動取代檔案。", FontSize = 14 };
         var checkUpdateButton = new Button { Text = "檢查更新", HeightRequest = 42, CornerRadius = 7 };
+        var openReleasesButton = new Button { Text = "開啟下載頁", HeightRequest = 42, CornerRadius = 7 };
         ThemePalette.Bind(versionHeading, Label.TextColorProperty, ThemePalette.PrimaryText);
         ThemePalette.Bind(versionLabel, Label.TextColorProperty, ThemePalette.SecondaryText);
         ThemePalette.Bind(versionDescription, Label.TextColorProperty, ThemePalette.SecondaryText);
         ThemePalette.Bind(checkUpdateButton, VisualElement.BackgroundColorProperty, ThemePalette.Accent);
         ThemePalette.Bind(checkUpdateButton, Button.TextColorProperty, ThemePalette.AccentText);
+        ThemePalette.Bind(openReleasesButton, VisualElement.BackgroundColorProperty, ThemePalette.ListItem);
+        ThemePalette.Bind(openReleasesButton, Button.TextColorProperty, ThemePalette.PrimaryText);
+        openReleasesButton.Clicked += async (_, _) => await AppUpdateService.OpenReleasesAsync();
         checkUpdateButton.Clicked += async (_, _) =>
         {
             checkUpdateButton.IsEnabled = false;
             try
             {
-                var latest = await AppUpdateService.GetLatestVersionAsync();
-                if (latest is null)
+                var release = await AppUpdateService.GetLatestReleaseAsync();
+                if (release is null)
                 {
                     await DisplayAlert("版本更新", "目前無法取得版本資訊，請稍後再試。", "知道了");
                 }
-                else if (AppVersion.IsNewer(latest, AppVersion.Current))
+                else if (AppVersion.IsNewer(release.Version, AppVersion.Current))
                 {
-                    var open = await DisplayAlert("有新版本", $"最新版本：{latest}\n目前版本：{AppVersion.Current}", "開啟下載頁", "稍後");
+                    var notes = string.IsNullOrWhiteSpace(release.Notes)
+                        ? string.Empty
+                        : $"\n\n{release.Notes.Trim()}";
+                    if (notes.Length > 1200)
+                        notes = $"\n\n{notes[..1200]}…";
+                    var open = await DisplayAlert("有新版本", $"最新版本：{release.Version}\n目前版本：{AppVersion.Current}{notes}", "開啟下載頁", "稍後");
                     if (open)
-                        await AppUpdateService.OpenReleasesAsync();
+                        await AppUpdateService.OpenReleaseAsync(release);
                 }
                 else
                 {
-                    await DisplayAlert("版本更新", $"目前已是最新版本（{AppVersion.Current}）。", "知道了");
+                    await DisplayAlert("版本更新", $"目前已是最新版本（{AppVersion.Current}）。\n可從 GitHub Releases 手動下載安裝檔。", "知道了");
                 }
             }
             catch
@@ -197,7 +206,10 @@ internal sealed class SettingsPage : ContentPage
         ((VerticalStackLayout)card.Content).Children.Add(versionHeading);
         ((VerticalStackLayout)card.Content).Children.Add(versionLabel);
         ((VerticalStackLayout)card.Content).Children.Add(versionDescription);
-        ((VerticalStackLayout)card.Content).Children.Add(checkUpdateButton);
+        var updateActions = new HorizontalStackLayout { Spacing = 10 };
+        updateActions.Children.Add(checkUpdateButton);
+        updateActions.Children.Add(openReleasesButton);
+        ((VerticalStackLayout)card.Content).Children.Add(updateActions);
 
         _appearancePicker.SelectedIndex = app.UserAppTheme switch
         {

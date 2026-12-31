@@ -1,14 +1,23 @@
-# 更新記錄
+# Changelog
+
+繁體中文：[`CHANGELOG.zh-TW.md`](CHANGELOG.zh-TW.md) · English
+
+## 0.2.59 - 2026-12-31
+
+- Added a release-version bump script that increments the final version component and synchronizes Android and Windows package versions.
+- Improved the GitHub update flow with release notes and a direct release download-page action.
+- Added bilingual README, contribution, security, and changelog navigation.
 
 ## 0.2.58 - 2026-12-31
 
-- 更新版本號至 `0.2.58`。
-- 設定頁顯示目前版本並提供 GitHub Releases 更新檢查。
+- Synchronized the app version to `0.2.58` and Android version code `258`.
+- Added GitHub Release checking from Settings, release notes display, and a manual download-page action.
+- Updated the public repository documentation structure and bilingual navigation.
 
 ## 0.1.0 - 2026-12-31
 
-- 首次公開版本。
-- 支援 Windows 與 Android 音樂播放、歌詞顯示及歌詞校正。
-- 支援等化器開關、播放控制、封面搜尋／匯入與內嵌封面處理。
-- Windows 封面處理頁支援響應式列表、封面縮圖與 Portable 發佈。
-- 設定頁加入版本資訊與 GitHub Releases 更新檢查。
+- First public release.
+- Added Windows and Android music playback, lyric display, and lyric timing correction.
+- Added equalizer toggle, playback controls, cover search/import, and embedded cover handling.
+- Added responsive Windows cover processing, cover thumbnails, and portable publishing support.
+- Added version information and GitHub Release checking in Settings.

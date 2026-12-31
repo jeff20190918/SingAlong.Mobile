@@ -1,5 +1,9 @@
-# 安全性回報
+# Security policy
 
-請不要在公開 Issue 中張貼帳號、私人路徑、歌曲檔案、裝置識別資訊或其他敏感資料。
+繁體中文：[`SECURITY.zh-TW.md`](SECURITY.zh-TW.md) · English
 
-若發現可能影響使用者資料或執行環境的安全問題，請先透過 GitHub 私下聯絡維護者，並提供版本、平台與最小重現步驟。
+Please do not post account data, private paths, song files, device identifiers, pairing records, credentials, or complete diagnostic logs in public issues or pull requests.
+
+If you find a security problem that could affect user data or the execution environment, contact the maintainer privately through the GitHub repository before public disclosure. Include the app version, platform, and the smallest reproducible steps, with personal information removed.
+
+For ordinary bugs, use a public issue only after removing personal data and media metadata from screenshots and logs.
