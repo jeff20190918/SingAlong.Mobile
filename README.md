@@ -1,6 +1,6 @@
 # SingAlong Mobile
 
-版本：`0.1.0` · [GitHub Releases](https://github.com/jeff20190918/SingAlong.Mobile/releases)
+版本：`0.2.58` · [GitHub Releases](https://github.com/jeff20190918/SingAlong.Mobile/releases)
 
 Android App 與 Windows 測試版。選擇資料夾後只載入歌曲資訊及既有 LRC；選歌不會切換功能畫面。Windows 左上播放、左下搜尋歌詞、右側顯示所選歌曲歌詞與逐行時間工具。Android 分成「音樂播放」及「歌詞搜尋」兩頁，兩頁共用所選歌曲。
 
