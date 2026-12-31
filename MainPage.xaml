@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SingAlong.Mobile.MainPage"
+             Title="音樂與歌詞"
+             BackgroundColor="{DynamicResource PageBackground}">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="設定" Clicked="OnSettingsClicked" />
+    </ContentPage.ToolbarItems>
+    <Grid RowDefinitions="Auto,*" Padding="16,6,16,12" RowSpacing="8">
+        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+            <Label x:Name="StatusLabel" Text="請選擇音樂資料夾" FontSize="13" TextColor="{DynamicResource SubtleText}" />
+            <ProgressBar x:Name="WorkProgress" Progress="0" ProgressColor="{DynamicResource Gold}" IsVisible="False" />
+        </VerticalStackLayout>
+
+        <Grid Grid.Row="1" RowDefinitions="*" ColumnDefinitions="0.95*,1.05*" ColumnSpacing="14" VerticalOptions="Fill">
+            <Grid RowDefinitions="Auto,*" RowSpacing="8" VerticalOptions="Fill">
+                <Border BackgroundColor="{DynamicResource PlayerSurface}" Stroke="{DynamicResource PlayerSurface}" Padding="10" VerticalOptions="Start">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="10" /></Border.StrokeShape>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                        <Label x:Name="PlayerTrackLabel" Text="選擇歌曲" FontSize="15" FontAttributes="Bold" TextColor="{DynamicResource PlayerText}"
+                               MaxLines="2" LineBreakMode="TailTruncation" VerticalTextAlignment="Center" />
+                        <Button Grid.Column="1" x:Name="PlayButton" Text="播放" Clicked="OnPlayClicked" IsEnabled="False"
+                                BackgroundColor="{DynamicResource Gold}" TextColor="{DynamicResource GoldText}" CornerRadius="6" HeightRequest="40" WidthRequest="104" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" BackgroundColor="{DynamicResource Surface}" Stroke="{DynamicResource BorderBrush}" Padding="12" VerticalOptions="Fill">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="10" /></Border.StrokeShape>
+                    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8" VerticalOptions="Fill">
+                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                            <Label Text="歌曲清單" FontSize="18" FontAttributes="Bold" TextColor="{DynamicResource PrimaryText}" VerticalTextAlignment="Center" />
+                            <Button Grid.Column="1" x:Name="RescanFolderButton" Text="重新掃描"
+                                    Clicked="OnRescanFolderClicked" IsEnabled="False" BackgroundColor="{DynamicResource ActionSurface}" TextColor="{DynamicResource ActionText}"
+                                    CornerRadius="6" HeightRequest="36" Padding="9,0" />
+                            <Button Grid.Column="2" x:Name="ChooseFolderButton" Text="選新資料夾"
+                                    Clicked="OnChooseFolderClicked" BackgroundColor="{DynamicResource ActionSurface}" TextColor="{DynamicResource ActionText}"
+                                    CornerRadius="6" HeightRequest="36" Padding="9,0" />
+                            <Button Grid.Column="3" x:Name="SearchFolderLyricsButton" Text="搜尋缺少歌詞"
+                                    Clicked="OnSearchFolderLyricsClicked" IsEnabled="False" BackgroundColor="{DynamicResource Accent}" TextColor="{DynamicResource AccentText}"
+                                    CornerRadius="6" HeightRequest="36" Padding="9,0" />
+                        </Grid>
+                        <SearchBar Grid.Row="1" x:Name="TrackSearchBar" Placeholder="搜尋歌名、歌手或資料夾" HeightRequest="42"
+                                   BackgroundColor="{DynamicResource ListItem}" TextColor="{DynamicResource PrimaryText}"
+                                   PlaceholderColor="{DynamicResource MutedText}" />
+                        <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                            <Button x:Name="AllTracksFilterButton" Text="✓ 全部" CommandParameter="All"
+                                    BackgroundColor="{DynamicResource ActionSurface}" TextColor="{DynamicResource ActionText}"
+                                    CornerRadius="6" HeightRequest="34" Padding="6,0" />
+                            <Button Grid.Column="1" x:Name="TracksWithLrcFilterButton" Text="有 LRC" CommandParameter="HasLrc"
+                                    BackgroundColor="{DynamicResource ActionSurface}" TextColor="{DynamicResource ActionText}"
+                                    CornerRadius="6" HeightRequest="34" Padding="6,0" />
+                            <Button Grid.Column="2" x:Name="TracksWithoutLrcFilterButton" Text="無 LRC" CommandParameter="NoLrc"
+                                    BackgroundColor="{DynamicResource ActionSurface}" TextColor="{DynamicResource ActionText}"
+                                    CornerRadius="6" HeightRequest="34" Padding="6,0" />
+                        </Grid>
+                        <CollectionView Grid.Row="3" x:Name="TrackListView" SelectionMode="Single"
+                                        SelectionChanged="OnTrackListSelectionChanged" VerticalOptions="Fill"
+                                        VerticalScrollBarVisibility="Always">
+                            <CollectionView.EmptyView>
+                                <Label Text="沒有符合的歌曲；請調整搜尋文字或選擇資料夾。" TextColor="{DynamicResource MutedText}" Margin="8" />
+                            </CollectionView.EmptyView>
+                        </CollectionView>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Border Grid.Column="1" BackgroundColor="{DynamicResource Surface}" Stroke="{DynamicResource BorderBrush}" Padding="16" VerticalOptions="Fill">
+                <Border.StrokeShape><RoundRectangle CornerRadius="10" /></Border.StrokeShape>
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" RowSpacing="8" VerticalOptions="Fill">
+                    <Label Grid.Row="0" Text="歌詞與時間校正" FontSize="18" FontAttributes="Bold" TextColor="{DynamicResource PrimaryText}" />
+                    <Border Grid.Row="1" BackgroundColor="{DynamicResource PlayerSurface}" Stroke="{DynamicResource BorderBrush}" Padding="10,7">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="7" /></Border.StrokeShape>
+                        <Label x:Name="SelectedTrackLabel" Text="選擇歌曲後顯示歌詞" FontSize="14" FontAttributes="Bold"
+                               TextColor="{DynamicResource PlayerText}" LineBreakMode="TailTruncation" />
+                    </Border>
+                    <Label Grid.Row="2" x:Name="SearchStatusLabel" Text="選擇左側歌曲開始校正" FontSize="13"
+                           TextColor="{DynamicResource SecondaryText}" VerticalTextAlignment="Center" LineBreakMode="TailTruncation" />
+                    <VerticalStackLayout Grid.Row="3" Spacing="3">
+                        <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                            <Button x:Name="AlignmentPlayButton" Text="播放" Clicked="OnInlinePlayClicked" IsEnabled="False"
+                                    BackgroundColor="{DynamicResource Gold}" TextColor="{DynamicResource GoldText}" CornerRadius="6" HeightRequest="36" WidthRequest="90" />
+                            <Label x:Name="PositionLabel" Text="00:00 / 00:00" VerticalTextAlignment="Center" TextColor="{DynamicResource PlayerMutedText}" />
+                        </HorizontalStackLayout>
+                        <Slider x:Name="SeekSlider" Minimum="0" Maximum="1" HeightRequest="28"
+                                MinimumTrackColor="{DynamicResource Accent}" MaximumTrackColor="{DynamicResource Border}" ThumbColor="{DynamicResource Accent}"
+                                DragStarted="OnSeekStarted" DragCompleted="OnSeekCompleted" />
+                        <Label x:Name="CurrentLyricLabel" Text="目前歌詞會顯示在這裡" FontSize="{DynamicResource CurrentLyricFontSize}" FontAttributes="Bold"
+                               TextColor="{DynamicResource PlayerText}" MaxLines="1" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <Grid Grid.Row="4" ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Button x:Name="PasteLyricsButton" Text="貼上／更換歌詞" Clicked="OnApplyLyricsClicked" HeightRequest="42"
+                                BackgroundColor="{DynamicResource ActionSurface}" TextColor="{DynamicResource ActionText}" CornerRadius="6" Padding="10,0" IsEnabled="False" />
+                        <Button Grid.Column="1" x:Name="EditMetadataButton" Text="編輯歌曲資料" Clicked="OnEditMetadataClicked" HeightRequest="42"
+                                BackgroundColor="{DynamicResource ActionSurface}" TextColor="{DynamicResource ActionText}" CornerRadius="6" Padding="10,0" IsEnabled="False" />
+                        <Button Grid.Column="2" x:Name="CoverArtworkButton" Text="處理歌曲封面" Clicked="OnCoverArtworkClicked" HeightRequest="42"
+                                BackgroundColor="{DynamicResource ActionSurface}" TextColor="{DynamicResource ActionText}" CornerRadius="6" Padding="10,0" IsEnabled="False" />
+                    </Grid>
+                    <Grid Grid.Row="5">
+                        <ScrollView VerticalScrollBarVisibility="Always" VerticalOptions="Fill">
+                            <VerticalStackLayout x:Name="LyricsLinesStack" Spacing="0" />
+                        </ScrollView>
+                        <Label x:Name="LyricsLinesEmptyLabel" Text="搜尋或貼上歌詞後，可在此逐行校正時間。"
+                               TextColor="{DynamicResource MutedText}" Margin="8" MaximumWidthRequest="360"
+                               HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center"
+                               InputTransparent="True" />
+                    </Grid>
+                    <HorizontalStackLayout Grid.Row="6" Spacing="12" VerticalOptions="End">
+                        <Button x:Name="SaveLrcButton" Text="儲存 LRC" Clicked="OnSaveLrcClicked" IsEnabled="False"
+                                BackgroundColor="{DynamicResource Accent}" TextColor="{DynamicResource AccentText}" CornerRadius="6" HeightRequest="40" />
+                        <Button x:Name="EarlierLrcButton" Text="−0.5 秒" Clicked="OnEarlierLrcClicked" IsEnabled="False"
+                                BackgroundColor="{DynamicResource ActionSurface}" TextColor="{DynamicResource ActionText}" CornerRadius="6" HeightRequest="40" Padding="10,0" />
+                        <Button x:Name="LaterLrcButton" Text="+0.5 秒" Clicked="OnLaterLrcClicked" IsEnabled="False"
+                                BackgroundColor="{DynamicResource ActionSurface}" TextColor="{DynamicResource ActionText}" CornerRadius="6" HeightRequest="40" Padding="10,0" />
+                        <Label x:Name="AlignmentCountLabel" Text="已校正 0/0 行" VerticalTextAlignment="Center" TextColor="{DynamicResource MutedText}" />
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

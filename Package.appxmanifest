@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+    xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+    xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+    xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
+    xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+    IgnorableNamespaces="uap mp rescap">
+  <Identity Name="tw.jeff.singalong" Publisher="CN=SingAlong" Version="1.0.0.0" />
+  <Properties>
+    <DisplayName>音樂與歌詞</DisplayName>
+    <PublisherDisplayName>SingAlong</PublisherDisplayName>
+    <Description>音樂與歌詞播放器</Description>
+    <Logo>appiconLogo.scale-100.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.19041.0" MaxVersionTested="10.0.22621.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="zh-TW" />
+  </Resources>
+  <Applications>
+    <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
+      <uap:VisualElements
+          AppListEntry="none"
+          DisplayName="音樂與歌詞"
+          Description="音樂與歌詞播放器"
+          BackgroundColor="#081B3A"
+          Square44x44Logo="appiconLogo.scale-100.png"
+          Square150x150Logo="appiconMediumTile.scale-100.png" />
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
